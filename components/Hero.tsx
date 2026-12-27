@@ -76,7 +76,6 @@ export function Hero() {
           <BagViewer
             color={active.hex}
             mode="hero"
-            fallbackImage={active.image}
             ariaLabel={`MARE Solen structured leather tote in ${active.name}, three-dimensional view`}
           />
         </div>

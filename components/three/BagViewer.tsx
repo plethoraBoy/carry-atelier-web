@@ -13,7 +13,6 @@ const BagScene = dynamic(
 type BagViewerProps = {
   color: string;
   mode?: "hero" | "product";
-  fallbackImage: string;
   ariaLabel: string;
   className?: string;
   onReady?: () => void;
@@ -34,7 +33,6 @@ function supportsWebGL(): boolean {
 export function BagViewer({
   color,
   mode = "hero",
-  fallbackImage,
   ariaLabel,
   className = "",
   onReady,
@@ -161,15 +159,7 @@ export function BagViewer({
           }}
           onContextLost={() => setWebgl(false)}
         />
-      ) : (
-        <img
-          src={fallbackImage}
-          alt={ariaLabel}
-          className="mare-viewer__fallback"
-          fetchPriority={mode === "hero" ? "high" : undefined}
-          draggable={false}
-        />
-      )}
+      ) : null}
       {webgl === true && !ready && (
         <span className="mare-viewer__loading" aria-hidden="true">
           Preparing object…
