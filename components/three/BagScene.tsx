@@ -160,7 +160,7 @@ export function BagScene({
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.14,
+        toneMappingExposure: 1.45,
       }}
       onCreated={(state) => {
         onReady?.();
@@ -169,11 +169,11 @@ export function BagScene({
         }
       }}
     >
-      <ambientLight intensity={0.55} color="#f6ebe0" />
+      <ambientLight intensity={0.9} color="#f7eee4" />
       <directionalLight
         position={[5, 8, 5]}
-        intensity={3.5}
-        color="#fff1e0"
+        intensity={4.8}
+        color="#fff4e6"
         castShadow={high}
         shadow-mapSize={[high ? 2048 : 1024, high ? 2048 : 1024]}
         shadow-bias={-0.0005}
@@ -184,15 +184,16 @@ export function BagScene({
         shadow-camera-near={1}
         shadow-camera-far={20}
       />
-      <directionalLight position={[-5, 3, -4]} intensity={2} color="#d8a97a" />
-      <directionalLight position={[-2, 2.5, 7]} intensity={1.6} color="#ffe9d6" />
-      <pointLight position={[0, 4, -3]} intensity={2.4} color="#f1c89c" distance={14} />
+      <directionalLight position={[-5, 3, -4]} intensity={2.6} color="#e0b88a" />
+      <directionalLight position={[-2, 2.5, 7]} intensity={2.4} color="#fff1de" />
+      <pointLight position={[0, 4, -3]} intensity={3.2} color="#f2cfa8" distance={14} />
+      <pointLight position={[1.5, 1.2, 5]} intensity={1.8} color="#fff3e4" distance={12} />
       <spotLight
         position={[2.5, 6.5, 6]}
         angle={0.6}
         penumbra={0.9}
-        intensity={38}
-        color="#ffe9d2"
+        intensity={52}
+        color="#ffecd8"
         distance={18}
         decay={2}
       />

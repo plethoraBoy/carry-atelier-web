@@ -65,23 +65,24 @@ export function LeatherBag({ color, detail = "hero" }: LeatherBagProps) {
 
   const materials = useMemo(() => {
     const base = new THREE.Color(color);
-    const edge = base.clone().multiplyScalar(0.55);
-    const stitchColor = base.clone().lerp(new THREE.Color("#e2c7a2"), 0.55);
+    base.lerp(new THREE.Color("#6a5443"), 0.18);
+    const edge = base.clone().multiplyScalar(0.62);
+    const stitchColor = base.clone().lerp(new THREE.Color("#ecd8ba"), 0.6);
 
     const leather = new THREE.MeshPhysicalMaterial({
       color: base,
       map: grain,
       normalMap: normal,
-      normalScale: new THREE.Vector2(0.65, 0.65),
+      normalScale: new THREE.Vector2(0.58, 0.58),
       roughnessMap: roughness,
-      roughness: 0.96,
-      metalness: 0,
-      clearcoat: 0.14,
-      clearcoatRoughness: 0.45,
-      sheen: 0.25,
-      sheenRoughness: 0.65,
-      sheenColor: new THREE.Color("#d8b891"),
-      envMapIntensity: 1.25,
+      roughness: 0.92,
+      metalness: 0.02,
+      clearcoat: 0.18,
+      clearcoatRoughness: 0.38,
+      sheen: 0.3,
+      sheenRoughness: 0.6,
+      sheenColor: new THREE.Color("#e4c9a7"),
+      envMapIntensity: 1.55,
     });
     const edgePaint = new THREE.MeshPhysicalMaterial({
       color: edge,
