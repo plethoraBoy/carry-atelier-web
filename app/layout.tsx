@@ -8,7 +8,12 @@ import { Toast } from "@/components/Toast";
 
 export const metadata: Metadata = {
   title: { default: "MARE — Carry Atelier", template: "%s · MARE" },
-  description: "Considered leather bags, cut in small batches. Architectural silhouettes that age with you.",
+  description: "Sculptural leather carry goods, considered in every detail. Full-grain leather, small batches and pieces designed to be kept.",
+  openGraph: {
+    title: "MARE — Carry Atelier",
+    description: "Sculptural leather carry goods, considered in every detail.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

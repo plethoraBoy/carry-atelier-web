@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDown, ArrowRight } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "motion/react";
@@ -12,92 +12,106 @@ gsap.registerPlugin(ScrollTrigger);
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  const moveStage = (event: PointerEvent<HTMLDivElement>) => {
+    if (reduce || event.pointerType === "touch") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: -y * 8, y: x * 11 });
+  };
+
+  const resetStage = () => setTilt({ x: 0, y: 0 });
 
   useEffect(() => {
     if (reduce || !root.current) return;
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from("[data-hero-kicker]", { y: 18, opacity: 0, duration: 0.7 })
-        .from("[data-hero-title] span", { yPercent: 110, opacity: 0, duration: 1.05, stagger: 0.11 }, "-=0.4")
-        .from("[data-hero-copy]", { y: 18, opacity: 0, duration: 0.7 }, "-=0.55")
-        .from("[data-hero-actions]", { y: 16, opacity: 0, duration: 0.6 }, "-=0.45")
-        .from("[data-hero-image]", { clipPath: "inset(12% 0% 0% 0%)", scale: 1.09, opacity: 0.4, duration: 1.3 }, "-=1.1")
-        .from("[data-hero-note]", { y: 14, opacity: 0, duration: 0.6 }, "-=0.7");
+      const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+      intro
+        .from("[data-hero-kicker]", { y: 16, opacity: 0, duration: 0.65 })
+        .from("[data-hero-title] span", { yPercent: 108, opacity: 0, duration: 1, stagger: 0.12 }, "-=0.35")
+        .from("[data-hero-copy]", { y: 18, opacity: 0, duration: 0.7 }, "-=0.5")
+        .from("[data-hero-actions]", { y: 14, opacity: 0, duration: 0.6 }, "-=0.4")
+        .from("[data-hero-image]", { clipPath: "inset(10% 0% 0% 0%)", scale: 1.06, opacity: 0.35, duration: 1.2 }, "-=1.05")
+        .from("[data-hero-note]", { y: 12, opacity: 0, duration: 0.55 }, "-=0.6");
 
-      gsap.to("[data-hero-image]", {
-        yPercent: 12,
+      gsap.to("[data-stage-world]", {
+        yPercent: 3,
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
-      gsap.to("[data-hero-backdrop]", {
-        yPercent: -8,
-        ease: "none",
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      const magnet = root.current?.querySelector("[data-magnet]") as HTMLElement | null;
-      if (magnet) {
-        const onMove = (e: MouseEvent) => {
-          const r = magnet.getBoundingClientRect();
-          gsap.to(magnet, { x: (e.clientX - r.left - r.width / 2) * 0.18, y: (e.clientY - r.top - r.height / 2) * 0.18, duration: 0.35, ease: "power2.out" });
-        };
-        const onLeave = () => gsap.to(magnet, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1,0.4)" });
-        magnet.addEventListener("mousemove", onMove);
-        magnet.addEventListener("mouseleave", onLeave);
-        return () => { magnet.removeEventListener("mousemove", onMove); magnet.removeEventListener("mouseleave", onLeave); };
-      }
     }, root);
     return () => ctx.revert();
   }, [reduce]);
 
-  return (
-    <section ref={root} className="relative isolate overflow-hidden bg-ivory">
-      <div className="mx-auto grid min-h-[calc(100svh-5rem)] max-w-[1440px] lg:grid-cols-[1.05fr_0.95fr]">
-        <div className="relative z-10 flex flex-col justify-between px-5 pb-10 pt-12 sm:px-8 lg:px-12 lg:pb-12 lg:pt-16">
-          <div className="max-w-xl">
-            <p data-hero-kicker className="eyebrow text-sky-deep">Autumn / Winter · Small batch 01</p>
-            <h1 data-hero-title className="font-display mt-7 text-[clamp(3.4rem,7.4vw,7.2rem)] leading-[0.94]">
-              <span className="block overflow-hidden"><span className="block">Carry</span></span>
-              <span className="block overflow-hidden"><span className="block italic text-sky-deep">what lasts.</span></span>
-            </h1>
-            <p data-hero-copy className="mt-7 max-w-[420px] text-[15px] leading-relaxed text-ink/70 sm:text-base">
-              Architectural bags cut from full-grain leather. No logos, no noise — just considered form that softens into your own story.
-            </p>
-            <div data-hero-actions className="mt-9 flex flex-wrap items-center gap-4">
-              <Link data-magnet href="/shop" className="inline-flex items-center gap-3 bg-ink px-7 py-4 text-[11px] uppercase tracking-[0.18em] text-ivory transition-colors hover:bg-ink-soft">
-                Shop the collection <ArrowRight size={15} />
-              </Link>
-              <Link href="/about" className="border-b border-ink/40 pb-1 text-[11px] uppercase tracking-[0.18em] transition-colors hover:border-ink">
-                Our atelier
-              </Link>
-            </div>
-          </div>
+  const stageStyle = {
+    "--tilt-x": tilt.x + "deg",
+    "--tilt-y": tilt.y + "deg",
+  } as CSSProperties;
 
-          <div data-hero-note className="mt-14 flex items-end justify-between border-t border-ink/12 pt-5 text-[11px] uppercase tracking-[0.14em] text-ink/50 lg:mt-0">
-            <div>
-              <p className="text-ink/80">No. 01 — Solen Structured Tote</p>
-              <p className="mt-1">Azure calfskin · €340</p>
-            </div>
-            <a href="#featured" className="inline-flex items-center gap-2 hover:text-ink" aria-label="Scroll to featured pieces">
-              Explore <ArrowDown size={14} />
-            </a>
+  return (
+    <section ref={root} className="mare-hero">
+      <div className="mare-hero__copy">
+        <div>
+          <p data-hero-kicker className="eyebrow mare-section-kicker">MARE · Objects in leather · No. 01</p>
+          <h1 data-hero-title className="font-display mare-hero__title">
+            <span className="block overflow-hidden"><span className="block">Carry</span></span>
+            <span className="block overflow-hidden"><span className="block italic"><em>the lasting.</em></span></span>
+          </h1>
+          <p data-hero-copy className="mare-hero__description">
+            Sculptural silhouettes in full-grain leather. Thoughtful details, made in small batches and designed to become part of your everyday.
+          </p>
+          <div data-hero-actions className="mare-hero__actions">
+            <Link href="/shop" className="mare-button">
+              Explore the collection <ArrowRight size={14} />
+            </Link>
+            <Link href="/about" className="mare-text-link">
+              Our atelier <ArrowUpRight size={13} />
+            </Link>
           </div>
         </div>
 
-        <div className="relative min-h-[62svh] overflow-hidden bg-sky lg:min-h-full">
-          <div data-hero-backdrop className="absolute -inset-y-10 -left-6 right-0 bg-gradient-to-b from-sky-pale via-sky to-sky-deep/80" />
-          <div data-hero-image className="absolute inset-0">
+        <div data-hero-note className="mare-hero__foot">
+          <div>
+            <strong>01 — Solen Structured Tote</strong>
+            <div>Espresso calfskin · €340</div>
+          </div>
+          <a href="#featured" className="inline-flex items-center gap-2 transition-colors hover:text-ink" aria-label="Scroll to selected pieces">
+            Discover <ArrowDown size={13} />
+          </a>
+        </div>
+      </div>
+
+      <div
+        data-hero-image
+        className="mare-stage"
+        style={stageStyle}
+        onPointerMove={moveStage}
+        onPointerLeave={resetStage}
+        aria-label="Interactive dimensional presentation of the MARE Solen leather tote"
+      >
+        <div className="mare-stage__world" data-stage-world>
+          <div className="mare-stage__aura" />
+          <div className="mare-stage__shadow" />
+          <div className="mare-stage__plinth" />
+          <div className="mare-stage__product" data-stage-product>
             <img
-              src="/images/bag-reference.webp"
-              alt="MARE structured leather tote in dark espresso against a powder blue backdrop"
-              className="h-full w-full object-cover object-center"
+              src="/images/hero-bag.png"
+              alt="Solen structured leather tote in espresso"
               fetchPriority="high"
+              draggable={false}
             />
           </div>
-          <div className="pointer-events-none absolute bottom-6 left-6 border border-ivory/60 bg-ivory/80 px-4 py-3 backdrop-blur-sm">
-            <p className="eyebrow text-ink/60">Hand-stitched in small batches</p>
-            <p className="mt-1 font-display text-lg italic">Made to age beautifully</p>
+        </div>
+        <p className="mare-stage__side-note">An object of<br />quiet intention</p>
+        <span className="mare-stage__index">Form study / 001</span>
+        <div className="mare-stage__caption">
+          <div>
+            <strong>Solen — Structured tote</strong>
+            <span>Full-grain calfskin <em>·</em> Hand-finished</span>
           </div>
+          <span className="hidden sm:block">Move to explore <ArrowUpRight className="ml-1 inline" size={12} /></span>
         </div>
       </div>
     </section>
