@@ -38,11 +38,14 @@ function useStored<T>(key: string, initial: T) {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(key);
-      if (raw) setValue(JSON.parse(raw) as T);
+      if (raw) {
+        const parsed = JSON.parse(raw) as T;
+        queueMicrotask(() => setValue(parsed));
+      }
     } catch {
       /* ignore malformed storage */
     }
-    setHydrated(true);
+    queueMicrotask(() => setHydrated(true));
   }, [key]);
   useEffect(() => {
     if (!hydrated) return;

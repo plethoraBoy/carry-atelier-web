@@ -31,8 +31,8 @@ export default function AboutPage() {
       </section>
 
       <section className="grid lg:grid-cols-2">
-        <div className="relative aspect-[4/5] overflow-hidden bg-sky lg:aspect-auto lg:min-h-[720px]">
-          <img src="/images/bag-reference.webp" alt="MARE leather tote photographed against powder blue" className="h-full w-full object-cover" />
+        <div className="relative aspect-[4/5] overflow-hidden bg-paper lg:aspect-auto lg:min-h-[720px]">
+          <img src="/images/bag-reference.webp" alt="MARE Solen structured leather tote, studio photograph" className="h-full w-full object-cover" />
         </div>
         <div className="flex items-center bg-ink px-5 py-16 text-ivory sm:px-10 lg:px-16 lg:py-24">
           <Reveal className="max-w-lg">
@@ -70,9 +70,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden bg-sky-pale py-20 lg:py-28">
+      <section className="relative overflow-hidden bg-paper/70 py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
-          <Reveal className="relative aspect-[4/5] overflow-hidden bg-sky">
+          <Reveal className="relative aspect-[4/5] overflow-hidden bg-[#ddd3c6]">
             <img src="/images/bag-detail-body.webp" alt="Close-up of the leather body and stitching" className="h-full w-full object-cover" loading="lazy" />
           </Reveal>
           <Reveal delay={0.1} className="max-w-lg">

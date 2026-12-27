@@ -2,27 +2,20 @@
 
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useReducedMotion } from "motion/react";
+import { BagViewer } from "@/components/three/BagViewer";
+import { HERO_SWATCHES } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-
-  const moveStage = (event: PointerEvent<HTMLDivElement>) => {
-    if (reduce || event.pointerType === "touch") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -y * 8, y: x * 11 });
-  };
-
-  const resetStage = () => setTilt({ x: 0, y: 0 });
+  const [swatch, setSwatch] = useState(0);
+  const active = HERO_SWATCHES[swatch];
 
   useEffect(() => {
     if (reduce || !root.current) return;
@@ -33,10 +26,10 @@ export function Hero() {
         .from("[data-hero-title] span", { yPercent: 108, opacity: 0, duration: 1, stagger: 0.12 }, "-=0.35")
         .from("[data-hero-copy]", { y: 18, opacity: 0, duration: 0.7 }, "-=0.5")
         .from("[data-hero-actions]", { y: 14, opacity: 0, duration: 0.6 }, "-=0.4")
-        .from("[data-hero-image]", { clipPath: "inset(10% 0% 0% 0%)", scale: 1.06, opacity: 0.35, duration: 1.2 }, "-=1.05")
+        .from("[data-stage-canvas]", { opacity: 0, scale: 1.035, duration: 1.25 }, "-=1.05")
         .from("[data-hero-note]", { y: 12, opacity: 0, duration: 0.55 }, "-=0.6");
 
-      gsap.to("[data-stage-world]", {
+      gsap.to("[data-stage-canvas]", {
         yPercent: 3,
         ease: "none",
         scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
@@ -44,11 +37,6 @@ export function Hero() {
     }, root);
     return () => ctx.revert();
   }, [reduce]);
-
-  const stageStyle = {
-    "--tilt-x": tilt.x + "deg",
-    "--tilt-y": tilt.y + "deg",
-  } as CSSProperties;
 
   return (
     <section ref={root} className="mare-hero">
@@ -75,7 +63,7 @@ export function Hero() {
         <div data-hero-note className="mare-hero__foot">
           <div>
             <strong>01 — Solen Structured Tote</strong>
-            <div>Espresso calfskin · €340</div>
+            <div>{active.name} calfskin · €340</div>
           </div>
           <a href="#featured" className="inline-flex items-center gap-2 transition-colors hover:text-ink" aria-label="Scroll to selected pieces">
             Discover <ArrowDown size={13} />
@@ -83,26 +71,14 @@ export function Hero() {
         </div>
       </div>
 
-      <div
-        data-hero-image
-        className="mare-stage"
-        style={stageStyle}
-        onPointerMove={moveStage}
-        onPointerLeave={resetStage}
-        aria-label="Interactive dimensional presentation of the MARE Solen leather tote"
-      >
-        <div className="mare-stage__world" data-stage-world>
-          <div className="mare-stage__aura" />
-          <div className="mare-stage__shadow" />
-          <div className="mare-stage__plinth" />
-          <div className="mare-stage__product" data-stage-product>
-            <img
-              src="/images/hero-bag.png"
-              alt="Solen structured leather tote in espresso"
-              fetchPriority="high"
-              draggable={false}
-            />
-          </div>
+      <div className="mare-stage" aria-label="Interactive three-dimensional presentation of the MARE Solen leather tote">
+        <div data-stage-canvas className="mare-stage__canvas">
+          <BagViewer
+            color={active.hex}
+            mode="hero"
+            fallbackImage={active.image}
+            ariaLabel={`MARE Solen structured leather tote in ${active.name}, three-dimensional view`}
+          />
         </div>
         <p className="mare-stage__side-note">An object of<br />quiet intention</p>
         <span className="mare-stage__index">Form study / 001</span>
@@ -111,7 +87,23 @@ export function Hero() {
             <strong>Solen — Structured tote</strong>
             <span>Full-grain calfskin <em>·</em> Hand-finished</span>
           </div>
-          <span className="hidden sm:block">Move to explore <ArrowUpRight className="ml-1 inline" size={12} /></span>
+          <div className="mare-stage__controls">
+            <div className="mare-swatch-row" role="group" aria-label="Choose leather colour">
+              {HERO_SWATCHES.map((c, i) => (
+                <button
+                  key={c.name}
+                  type="button"
+                  onClick={() => setSwatch(i)}
+                  title={c.name}
+                  aria-label={`View in ${c.name}`}
+                  aria-pressed={i === swatch}
+                  className={`mare-swatch ${i === swatch ? "is-active" : ""}`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
+            <span className="hidden sm:inline">Move to explore <ArrowUpRight className="ml-1 inline" size={12} /></span>
+          </div>
         </div>
       </div>
     </section>

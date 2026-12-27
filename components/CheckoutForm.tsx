@@ -149,7 +149,7 @@ export function CheckoutForm() {
 
               <section>
                 <h2 className="font-display text-2xl">Payment</h2>
-                <div className="mt-4 flex items-start gap-3 border border-sky-deep/35 bg-sky-pale/50 p-4 text-sm text-ink/75">
+                <div className="mt-4 flex items-start gap-3 border border-sky-deep/30 bg-paper/60 p-4 text-sm text-ink/75">
                   <Lock size={17} className="mt-0.5 shrink-0 text-sky-deep" />
                   <div>
                     <p className="font-medium text-ink">Demo checkout — no card required</p>

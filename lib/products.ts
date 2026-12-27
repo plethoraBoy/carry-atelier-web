@@ -212,6 +212,8 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export const HERO_SWATCHES = [ESPRESSO, AZURE, BONE];
+
 export const CATEGORIES = ["All", "Totes", "Shoulder", "Crossbody", "Mini"] as const;
 
 export function getProduct(slug: string): Product | undefined {

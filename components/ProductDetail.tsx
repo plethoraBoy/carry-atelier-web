@@ -2,14 +2,18 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Heart, Minus, Plus, ShieldCheck, Star, Truck, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Heart, Minus, Plus, Rotate3d, ShieldCheck, Star, Truck, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useStore } from "@/components/StoreProvider";
 import { ProductCard } from "@/components/ProductCard";
+import { BagViewer } from "@/components/three/BagViewer";
 import { money } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD, PRODUCTS } from "@/lib/products";
 import type { Product } from "@/lib/products";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function ProductDetail({ product, initialColor }: { product: Product; initialColor?: string }) {
   const { add, wishlist, toggleWish } = useStore();
@@ -19,18 +23,23 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
   const [qty, setQty] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<string | null>("details");
   const [activeImg, setActiveImg] = useState(0);
+  const [view, setView] = useState<"object" | "image">("object");
   const root = useRef<HTMLDivElement>(null);
+  const resetKey = `${product.slug}:${initialColor ?? ""}`;
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+
+  if (prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
+    setColorIdx(startIdx);
+    setActiveImg(0);
+    setQty(1);
+    setView("object");
+  }
 
   const color = product.colors[colorIdx] ?? product.colors[0];
   const gallery = [color.image, ...product.gallery.filter((g) => g !== color.image)];
   const saved = wishlist.includes(product.slug);
   const related = PRODUCTS.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 3);
-
-  useEffect(() => {
-    setColorIdx(startIdx);
-    setActiveImg(0);
-    setQty(1);
-  }, [product.slug, startIdx]);
 
   useEffect(() => {
     if (reduce || !root.current) return;
@@ -59,38 +68,84 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
 
       <div className="mx-auto grid max-w-[1440px] gap-10 px-5 pb-20 pt-8 sm:px-8 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:px-12 lg:pb-28 lg:pt-10">
         <div data-pd-reveal>
-          <div className="relative aspect-[4/5] overflow-hidden bg-sky-pale">
+          <div className="relative aspect-[4/5] overflow-hidden bg-[#2a211a]">
             <AnimatePresence mode="wait">
-              <motion.img
-                key={`${color.name}-${activeImg}`}
-                src={gallery[activeImg] ?? color.image}
-                alt={`${product.name} in ${color.name}, view ${activeImg + 1}`}
-                initial={reduce ? false : { opacity: 0, scale: 1.03 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={reduce ? undefined : { opacity: 0 }}
-                transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
-                data-pd-image
-                className="h-full w-full object-cover"
-              />
+              {view === "object" ? (
+                <motion.div
+                  key={`object-${color.name}`}
+                  initial={reduce ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reduce ? undefined : { opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                >
+                  <BagViewer
+                    color={color.hex}
+                    mode="product"
+                    fallbackImage={color.image}
+                    ariaLabel={`${product.name} in ${color.name}, interactive three-dimensional view`}
+                    className="h-full w-full"
+                  />
+                </motion.div>
+              ) : (
+                <motion.img
+                  key={`${color.name}-${activeImg}`}
+                  src={gallery[activeImg] ?? color.image}
+                  alt={`${product.name} in ${color.name}, view ${activeImg + 1}`}
+                  initial={reduce ? false : { opacity: 0, scale: 1.02 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={reduce ? undefined : { opacity: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  data-pd-image
+                  className="h-full w-full object-cover"
+                />
+              )}
             </AnimatePresence>
             {product.badge && (
-              <span className="absolute left-4 top-4 bg-ivory/92 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em]">{product.badge}</span>
+              <span className="absolute left-4 top-4 z-10 bg-ivory/92 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-ink">{product.badge}</span>
             )}
-            <div className="absolute bottom-4 left-4 flex gap-2">
-              <button type="button" aria-label="Previous image" onClick={() => setActiveImg((i) => (i - 1 + gallery.length) % gallery.length)} className="flex h-9 w-9 items-center justify-center bg-ivory/90 hover:bg-ivory"><ArrowLeft size={15} /></button>
-              <button type="button" aria-label="Next image" onClick={() => setActiveImg((i) => (i + 1) % gallery.length)} className="flex h-9 w-9 items-center justify-center bg-ivory/90 hover:bg-ivory"><ArrowRight size={15} /></button>
+            <div className="absolute left-4 top-4 z-10 mt-12 flex items-center gap-2">
+              <span className="bg-ink/55 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ivory/85 backdrop-blur-sm">
+                {view === "object" ? "3D object" : "Photograph"}
+              </span>
             </div>
-            <span className="absolute bottom-4 right-4 bg-ivory/90 px-3 py-1.5 text-[10px] tabular-nums tracking-[0.16em]">0{activeImg + 1} / 0{gallery.length}</span>
+            {view === "object" ? (
+              <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-ivory/90 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-ink/70">
+                <Rotate3d size={14} /> Drag to rotate
+              </div>
+            ) : (
+              <div className="absolute bottom-4 left-4 z-10 flex gap-2">
+                <button type="button" aria-label="Previous image" onClick={() => setActiveImg((i) => (i - 1 + gallery.length) % gallery.length)} className="flex h-9 w-9 items-center justify-center bg-ivory/90 hover:bg-ivory"><ArrowLeft size={15} /></button>
+                <button type="button" aria-label="Next image" onClick={() => setActiveImg((i) => (i + 1) % gallery.length)} className="flex h-9 w-9 items-center justify-center bg-ivory/90 hover:bg-ivory"><ArrowRight size={15} /></button>
+              </div>
+            )}
+            <span className="absolute bottom-4 right-4 z-10 bg-ivory/90 px-3 py-1.5 text-[10px] tabular-nums tracking-[0.16em] text-ink">
+              {view === "object" ? `${color.name}` : `0${activeImg + 1} / 0${gallery.length}`}
+            </span>
           </div>
-          <div className="mt-3 grid grid-cols-4 gap-3">
-            {gallery.map((src, i) => (
+
+          <div className="mt-3 grid grid-cols-5 gap-3">
+            <button
+              type="button"
+              onClick={() => setView("object")}
+              aria-label="View interactive 3D object"
+              aria-pressed={view === "object"}
+              className={`relative aspect-[4/5] overflow-hidden border transition-all ${view === "object" ? "border-ink ring-1 ring-ink ring-offset-2 ring-offset-ivory" : "border-ink/10 opacity-80 hover:opacity-100"}`}
+            >
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_35%,#6a4d35,#211914)]" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-ivory">
+                <Rotate3d size={20} strokeWidth={1.2} />
+                <span className="text-[9px] uppercase tracking-[0.16em]">3D view</span>
+              </div>
+            </button>
+            {gallery.slice(0, 4).map((src, i) => (
               <button
                 key={`${src}-${i}`}
                 type="button"
-                onClick={() => setActiveImg(i)}
+                onClick={() => { setView("image"); setActiveImg(i); }}
                 aria-label={`View image ${i + 1}`}
-                aria-current={activeImg === i}
-                className={`aspect-[4/5] overflow-hidden bg-sky-pale transition-all ${activeImg === i ? "ring-1 ring-ink ring-offset-2 ring-offset-ivory" : "opacity-70 hover:opacity-100"}`}
+                aria-current={view === "image" && activeImg === i}
+                className={`aspect-[4/5] overflow-hidden bg-paper transition-all ${view === "image" && activeImg === i ? "ring-1 ring-ink ring-offset-2 ring-offset-ivory" : "opacity-70 hover:opacity-100"}`}
               >
                 <img src={src} alt="" className="h-full w-full object-cover" />
               </button>

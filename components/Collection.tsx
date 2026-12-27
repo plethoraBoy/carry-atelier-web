@@ -71,7 +71,7 @@ export function Collection({ initialCategory = "All" }: { initialCategory?: stri
                 <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] text-ink/60">
                   <span>Maximum price</span><span>€{maxPrice}</span>
                 </div>
-                <input type="range" min={200} max={500} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} aria-label="Maximum price" className="mt-2 w-full accent-[#5d8fae]" />
+                <input type="range" min={200} max={500} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} aria-label="Maximum price" className="mt-2 w-full accent-[#795638]" />
               </div>
               <button type="button" onClick={() => { setCategory("All"); setQuery(""); setMaxPrice(500); setSort("featured"); }} className="text-[11px] uppercase tracking-[0.14em] text-sky-deep underline underline-offset-4">
                 Reset all

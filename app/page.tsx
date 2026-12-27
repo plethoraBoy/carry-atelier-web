@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Package, RefreshCw, Scissors } from "lucide-react";
 import { Hero } from "@/components/Hero";
+import { Newsletter } from "@/components/Newsletter";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { PRODUCTS } from "@/lib/products";
@@ -18,6 +19,12 @@ const VALUES = [
   { no: "03", title: "Kept for years", text: "Lifetime stitch and hardware care, with a workshop that knows every pattern." },
 ];
 
+const EXPERIENCE = [
+  { icon: Package, title: "Considered delivery", text: "Complimentary standard shipping on orders over €250, packed in a cotton dust bag and recyclable mailer." },
+  { icon: RefreshCw, title: "Calm returns", text: "A 30-day return window, so you can live with a piece before deciding to keep it." },
+  { icon: Scissors, title: "Workshop care", text: "Lifetime repair of stitches and hardware. A MARE piece is made to stay in use." },
+];
+
 export default function HomePage() {
   const featured = PRODUCTS.filter((product) => product.featured);
 
@@ -32,6 +39,7 @@ export default function HomePage() {
         <span>Lifetime stitch care</span>
       </div>
 
+      {/* D — Signature collection */}
       <section className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 lg:px-14 lg:py-28">
         <Reveal className="grid gap-8 border-b border-ink/15 pb-10 lg:grid-cols-[1fr_0.55fr] lg:items-end">
           <div>
@@ -57,6 +65,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* E — Material story */}
       <section className="overflow-hidden bg-ink text-ivory">
         <div className="mx-auto grid max-w-[1500px] lg:grid-cols-[1.02fr_0.98fr]">
           <Reveal className="mare-story-image">
@@ -95,46 +104,81 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* F — Atelier story */}
       <section className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 lg:px-14 lg:py-28">
-        <Reveal className="flex flex-col justify-between gap-6 border-b border-ink/15 pb-9 sm:flex-row sm:items-end">
-          <div>
-            <p className="eyebrow mare-section-kicker">Find your shape</p>
-            <h2 className="font-display mare-section-title mt-4">By silhouette.</h2>
-          </div>
-          <p className="max-w-xs text-sm leading-relaxed text-ink/60">
-            Four families, each with its own proportion, purpose and point of view.
-          </p>
-        </Reveal>
-
-        <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {CATEGORIES.map((category, index) => (
-            <Reveal key={category.name} delay={index * 0.07}>
-              <Link href={"/shop?category=" + category.name} className="group block">
-                <div className="relative aspect-[4/5] overflow-hidden bg-paper">
-                  <img
-                    src={category.image}
-                    alt={category.name + " leather bag collection"}
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-                    loading="lazy"
-                  />
-                  <span className="absolute left-4 top-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
-                    0{index + 1} / 04
-                  </span>
-                </div>
-                <div className="mt-4 flex items-baseline justify-between gap-3">
-                  <div>
-                    <h3 className="font-display text-[27px]">{category.name}</h3>
-                    <p className="mt-1 text-xs text-ink/50">{category.note}</p>
-                  </div>
-                  <span className="text-[9px] uppercase tracking-[0.14em] text-ink/45">{category.count}</span>
-                </div>
-              </Link>
-            </Reveal>
-          ))}
+        <div className="grid items-end gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <Reveal className="max-w-xl">
+            <p className="eyebrow mare-section-kicker">The atelier</p>
+            <h2 className="font-display mt-5 text-[clamp(2.6rem,5vw,5rem)] leading-[0.96]">
+              Made by hand,<br /><em className="italic text-sky-deep">meant to stay.</em>
+            </h2>
+            <p className="mt-7 max-w-md text-sm leading-[1.95] text-ink/65 sm:text-base">
+              Every MARE bag is cut, stitched and burnished in small runs. We leave room for the leather to speak — the grain, the tone, the way it softens where life touches it.
+            </p>
+            <p className="mt-5 max-w-md text-sm leading-[1.95] text-ink/65 sm:text-base">
+              No loud branding. No seasonal noise. Just a well-made object that becomes more yours with time.
+            </p>
+            <Link href="/about" className="mare-text-link mt-9">
+              Read the atelier story <ArrowRight size={14} />
+            </Link>
+          </Reveal>
+          <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
+            <div className="relative aspect-[3/4] overflow-hidden bg-paper">
+              <img src="/images/bag-detail-handle.webp" alt="Hand-rolled leather handle detail" className="h-full w-full object-cover" loading="lazy" />
+              <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">Handle study</span>
+            </div>
+            <div className="relative mt-10 aspect-[3/4] overflow-hidden bg-paper">
+              <img src="/images/bag-reference.webp" alt="Solen structured leather tote, studio view" className="h-full w-full object-cover" loading="lazy" />
+              <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">The Solen tote</span>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      <section className="border-t border-ink/10 bg-paper/70 py-20 lg:py-28">
+      {/* G — Collection by silhouette */}
+      <section className="border-t border-ink/10 bg-paper/45 py-20 lg:py-28">
+        <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-14">
+          <Reveal className="flex flex-col justify-between gap-6 border-b border-ink/15 pb-9 sm:flex-row sm:items-end">
+            <div>
+              <p className="eyebrow mare-section-kicker">Find your shape</p>
+              <h2 className="font-display mare-section-title mt-4">By silhouette.</h2>
+            </div>
+            <p className="max-w-xs text-sm leading-relaxed text-ink/60">
+              Four families, each with its own proportion, purpose and point of view.
+            </p>
+          </Reveal>
+
+          <div className="mt-10 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {CATEGORIES.map((category, index) => (
+              <Reveal key={category.name} delay={index * 0.07}>
+                <Link href={"/shop?category=" + category.name} className="group block">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-paper">
+                    <img
+                      src={category.image}
+                      alt={category.name + " leather bag collection"}
+                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                      loading="lazy"
+                    />
+                    <span className="absolute left-4 top-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
+                      0{index + 1} / 04
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-baseline justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-[27px]">{category.name}</h3>
+                      <p className="mt-1 text-xs text-ink/50">{category.note}</p>
+                    </div>
+                    <span className="text-[9px] uppercase tracking-[0.14em] text-ink/45">{category.count}</span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* H — Brand editorial */}
+      <section className="border-y border-ink/10 bg-ivory py-20 lg:py-28">
         <div className="mx-auto max-w-[1050px] px-5 text-center sm:px-8">
           <p className="eyebrow mare-section-kicker">A note on keeping</p>
           <Reveal>
@@ -146,6 +190,48 @@ export default function HomePage() {
           <Link href="/shop" className="mare-button mt-10">
             Find your everyday piece <ArrowRight size={14} />
           </Link>
+        </div>
+      </section>
+
+      {/* I — Customer experience */}
+      <section className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 lg:px-14 lg:py-24">
+        <Reveal className="grid gap-8 border-b border-ink/12 pb-10 lg:grid-cols-[0.6fr_1.4fr] lg:items-end">
+          <div>
+            <p className="eyebrow mare-section-kicker">The MARE experience</p>
+            <h2 className="font-display mt-4 text-[clamp(2.2rem,4vw,3.8rem)] leading-[1]">Care, before and after.</h2>
+          </div>
+          <p className="max-w-xl text-sm leading-relaxed text-ink/60">
+            Every detail around the object matters too — from how it arrives to how it is cared for years from now.
+          </p>
+        </Reveal>
+        <div className="mt-10 grid gap-px border border-ink/10 bg-ink/10 md:grid-cols-3">
+          {EXPERIENCE.map((item, i) => (
+            <Reveal key={item.title} delay={i * 0.06} className="bg-ivory p-8 lg:p-10">
+              <item.icon size={22} strokeWidth={1.2} className="text-sky-deep" />
+              <p className="eyebrow mt-6 text-ink/40">0{i + 1}</p>
+              <h3 className="font-display mt-3 text-3xl">{item.title}</h3>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/65">{item.text}</p>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* J — Newsletter / closing */}
+      <section className="border-t border-ink/10 bg-paper/55">
+        <div className="mx-auto grid max-w-[1500px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:items-end lg:px-14 lg:py-20">
+          <Reveal>
+            <p className="eyebrow mare-section-kicker">Letters from the atelier</p>
+            <h2 className="font-display mt-4 text-[clamp(2rem,4vw,3.8rem)] leading-[1.02]">
+              Quiet notes on craft, care,<br className="hidden sm:block" /> and new pieces.
+            </h2>
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-ink/60">
+              Occasional correspondence from MARE. No noise, no volume — just the work.
+            </p>
+          </Reveal>
+          <Reveal delay={0.08} className="w-full max-w-md lg:justify-self-end">
+            <Newsletter />
+            <p className="mt-4 text-[11px] leading-relaxed text-ink/45">By subscribing, you agree to receive occasional atelier correspondence. Unsubscribe any time.</p>
+          </Reveal>
         </div>
       </section>
     </>

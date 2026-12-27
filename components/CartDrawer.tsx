@@ -9,7 +9,7 @@ import { money } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/products";
 
 export function CartDrawer() {
-  const { drawerOpen, setDrawer, items, summary, setQty, remove } = useStore();
+  const { drawerOpen, setDrawer, summary, setQty, remove } = useStore();
 
   useEffect(() => {
     if (!drawerOpen) return;
