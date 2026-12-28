@@ -1,5 +1,6 @@
 "use client";
 
+import { BagThumb } from "@/components/three/BagThumb";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
@@ -49,7 +50,7 @@ export default function CartPage() {
                 {summary.lines.map((line) => (
                   <motion.li key={line.key} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 24 }} className="flex gap-5 py-6 sm:gap-7">
                     <Link href={`/product/${line.slug}`} className="h-36 w-28 shrink-0 overflow-hidden bg-sky-pale sm:h-44 sm:w-36">
-                      <img src={line.image} alt={`${line.name} in ${line.color}`} className="h-full w-full object-cover" />
+                      <BagThumb slug={line.slug} color={line.color} label={`${line.name} in ${line.color}, three-dimensional view`} />
                     </Link>
                     <div className="flex flex-1 flex-col justify-between">
                       <div className="flex items-start justify-between gap-4">

@@ -3,7 +3,9 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useReducedMotion } from "motion/react";
-import type { Interaction } from "@/components/three/BagScene";
+import type { BagVariant } from "@/components/three/bagGeometry";
+import type { BagMaterialKind } from "@/components/three/LeatherBag";
+import type { BagSceneMode, Interaction } from "@/components/three/BagScene";
 
 const BagScene = dynamic(
   () => import("@/components/three/BagScene").then((m) => m.BagScene),
@@ -12,7 +14,10 @@ const BagScene = dynamic(
 
 type BagViewerProps = {
   color: string;
-  mode?: "hero" | "product";
+  mode?: BagSceneMode;
+  variant?: BagVariant;
+  materialKind?: BagMaterialKind;
+  yaw?: number;
   ariaLabel: string;
   className?: string;
   onReady?: () => void;
@@ -33,6 +38,9 @@ function supportsWebGL(): boolean {
 export function BagViewer({
   color,
   mode = "hero",
+  variant = "tote",
+  materialKind = "leather",
+  yaw = 0,
   ariaLabel,
   className = "",
   onReady,
@@ -43,7 +51,7 @@ export function BagViewer({
   const scrollProgress = useRef(0);
   const dragging = useRef<{ x: number; y: number } | null>(null);
   const [webgl, setWebgl] = useState<boolean | null>(null);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [quality, setQuality] = useState<"high" | "low">("high");
   const [ready, setReady] = useState(false);
 
@@ -62,8 +70,11 @@ export function BagViewer({
     const el = host.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting),
-      { rootMargin: "220px" }
+      ([entry]) => {
+        setVisible(entry.isIntersecting);
+        if (!entry.isIntersecting) setReady(false);
+      },
+      { rootMargin: "160px" }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -121,10 +132,13 @@ export function BagViewer({
     event.preventDefault();
   };
 
+  const mounted = webgl === true && visible;
+  const sceneQuality = mode === "card" ? "low" : quality;
+
   return (
     <div
       ref={host}
-      className={`mare-viewer ${mode === "product" ? "cursor-grab active:cursor-grabbing" : ""} ${className}`.trim()}
+      className={`mare-viewer ${mode === "product" ? "cursor-grab active:cursor-grabbing" : ""} ${mode === "card" ? "pointer-events-none" : ""} ${className}`.trim()}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       onPointerDown={(e) => {
@@ -144,23 +158,34 @@ export function BagViewer({
       aria-label={ariaLabel}
       tabIndex={mode === "product" ? 0 : undefined}
     >
-      {webgl === true && visible ? (
+      {mounted ? (
         <BagScene
           color={color}
           mode={mode}
-          quality={quality}
+          quality={sceneQuality}
           reduceMotion={reduceMotion}
           interaction={interaction}
           scrollProgress={scrollProgress}
-          frameloop={visible ? "always" : "demand"}
+          variant={variant}
+          materialKind={materialKind}
+          yaw={yaw}
+          frameloop="always"
           onReady={() => {
             setReady(true);
             onReady?.();
           }}
           onContextLost={() => setWebgl(false)}
         />
-      ) : null}
-      {webgl === true && !ready && (
+      ) : (
+        <div
+          className="mare-viewer__placeholder"
+          style={{
+            background: `radial-gradient(ellipse 90% 70% at 50% 38%, ${color}59, transparent 68%), radial-gradient(ellipse at 50% 100%, rgba(26,18,12,.28), transparent 62%)`,
+          }}
+          aria-hidden="true"
+        />
+      )}
+      {mounted && !ready && (
         <span className="mare-viewer__loading" aria-hidden="true">
           Preparing object…
         </span>

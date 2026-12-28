@@ -21,7 +21,6 @@ export function resolveCart(items: CartItem[]) {
         color: color.name,
         price: product.price,
         qty: Math.max(1, Math.min(20, Math.round(item.qty))),
-        image: color.card,
       };
     })
     .filter((x): x is NonNullable<typeof x> => x !== null);

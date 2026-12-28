@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { BagViewer } from "@/components/three/BagViewer";
 
 export const metadata: Metadata = {
   title: "The Atelier",
@@ -31,8 +32,16 @@ export default function AboutPage() {
       </section>
 
       <section className="grid lg:grid-cols-2">
-        <div className="relative aspect-[4/5] overflow-hidden bg-paper lg:aspect-auto lg:min-h-[720px]">
-          <img src="/images/bag-reference.webp" alt="MARE Solen structured leather tote, studio photograph" className="h-full w-full object-cover" />
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#2a211a] lg:aspect-auto lg:min-h-[720px]">
+          <BagViewer
+            color="#2c2622"
+            mode="product"
+            variant="woven"
+            materialKind="weave"
+            yaw={-0.25}
+            ariaLabel="MARE woven tote, three-dimensional studio view"
+            className="h-full w-full"
+          />
         </div>
         <div className="flex items-center bg-ink px-5 py-16 text-ivory sm:px-10 lg:px-16 lg:py-24">
           <Reveal className="max-w-lg">
@@ -73,7 +82,15 @@ export default function AboutPage() {
       <section className="relative overflow-hidden bg-paper/70 py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">
           <Reveal className="relative aspect-[4/5] overflow-hidden bg-[#ddd3c6]">
-            <img src="/images/bag-detail-body.webp" alt="Close-up of the leather body and stitching" className="h-full w-full object-cover" loading="lazy" />
+            <BagViewer
+              color="#7e4e2e"
+              mode="card"
+              variant="tote"
+              materialKind="leather"
+              yaw={0.85}
+              ariaLabel="Solen leather tote body and stitching, three-dimensional view"
+              className="h-full w-full"
+            />
           </Reveal>
           <Reveal delay={0.1} className="max-w-lg">
             <p className="eyebrow text-sky-deep">Our promise</p>

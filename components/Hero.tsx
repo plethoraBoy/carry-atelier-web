@@ -63,7 +63,7 @@ export function Hero() {
         <div data-hero-note className="mare-hero__foot">
           <div>
             <strong>01 — Solen Structured Tote</strong>
-            <div>{active.name} calfskin · €340</div>
+            <div>{active.name} weave · €340</div>
           </div>
           <a href="#featured" className="inline-flex items-center gap-2 transition-colors hover:text-ink" aria-label="Scroll to selected pieces">
             Discover <ArrowDown size={13} />
@@ -76,7 +76,9 @@ export function Hero() {
           <BagViewer
             color={active.hex}
             mode="hero"
-            ariaLabel={`MARE Solen structured leather tote in ${active.name}, three-dimensional view`}
+            variant="woven"
+            materialKind="weave"
+            ariaLabel={`MARE Solen woven tote in ${active.name}, three-dimensional view`}
           />
         </div>
         <p className="mare-stage__side-note">An object of<br />quiet intention</p>
@@ -84,7 +86,7 @@ export function Hero() {
         <div className="mare-stage__caption">
           <div>
             <strong>Solen — Structured tote</strong>
-            <span>Full-grain calfskin <em>·</em> Hand-finished</span>
+            <span>Hand-woven <em>·</em> Hand-finished</span>
           </div>
           <div className="mare-stage__controls">
             <div className="mare-swatch-row" role="group" aria-label="Choose leather colour">

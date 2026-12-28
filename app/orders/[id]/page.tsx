@@ -1,3 +1,4 @@
+import { BagThumb } from "@/components/three/BagThumb";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -70,7 +71,7 @@ function Confirmation({ order, isNew }: { order: Order; isNew: boolean }) {
           {order.items.map((item, i) => (
             <li key={`${item.slug}-${item.color}-${i}`} className="flex gap-5 py-5">
               <Link href={`/product/${item.slug}`} className="h-28 w-22 shrink-0 overflow-hidden bg-sky-pale">
-                <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                <BagThumb slug={item.slug} color={item.color} label={`${item.name} in ${item.color}, three-dimensional view`} />
               </Link>
               <div className="flex flex-1 flex-col justify-between">
                 <div>

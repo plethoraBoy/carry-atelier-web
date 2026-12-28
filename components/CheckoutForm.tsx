@@ -1,5 +1,6 @@
 "use client";
 
+import { BagThumb } from "@/components/three/BagThumb";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -193,7 +194,7 @@ export function CheckoutForm() {
             {calc.lines.map((line) => (
               <li key={line.key} className="flex gap-4 py-4">
                 <div className="relative h-24 w-20 shrink-0 overflow-hidden bg-sky-pale">
-                  <img src={line.image} alt={line.name} className="h-full w-full object-cover" />
+                  <BagThumb slug={line.slug} color={line.color} label={`${line.name} in ${line.color}, three-dimensional view`} />
                   <span className="absolute right-0 top-0 bg-ink px-1.5 py-0.5 text-[10px] text-ivory tabular-nums">{line.qty}</span>
                 </div>
                 <div className="flex flex-1 flex-col justify-between">

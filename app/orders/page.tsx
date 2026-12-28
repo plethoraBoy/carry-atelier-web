@@ -1,5 +1,6 @@
 "use client";
 
+import { BagThumb } from "@/components/three/BagThumb";
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 import { useStore } from "@/components/StoreProvider";
@@ -43,7 +44,7 @@ export default function OrdersPage() {
                   <div className="mt-4 flex gap-3">
                     {order.items.slice(0, 4).map((item, i) => (
                       <div key={`${item.slug}-${item.color}-${i}`} className="h-20 w-16 overflow-hidden bg-sky-pale">
-                        <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                        <BagThumb slug={item.slug} color={item.color} label={`${item.name} in ${item.color}, three-dimensional view`} />
                       </div>
                     ))}
                   </div>

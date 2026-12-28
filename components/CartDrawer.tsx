@@ -1,5 +1,6 @@
 "use client";
 
+import { BagThumb } from "@/components/three/BagThumb";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
@@ -85,7 +86,7 @@ export function CartDrawer() {
                         className="flex gap-4 py-5"
                       >
                         <Link href={`/product/${line.slug}`} onClick={() => setDrawer(false)} className="h-28 w-24 shrink-0 overflow-hidden bg-sky-pale">
-                          <img src={line.image} alt={`${line.name} in ${line.color}`} className="h-full w-full object-cover" />
+                          <BagThumb slug={line.slug} color={line.color} label={`${line.name} in ${line.color}, three-dimensional view`} />
                         </Link>
                         <div className="flex flex-1 flex-col justify-between">
                           <div>

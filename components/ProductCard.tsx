@@ -5,7 +5,9 @@ import { motion } from "motion/react";
 import { Heart, Plus } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/StoreProvider";
+import { BagViewer } from "@/components/three/BagViewer";
 import { money } from "@/lib/format";
+import { variantForCategory } from "@/lib/products";
 import type { Product } from "@/lib/products";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
@@ -24,14 +26,16 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
     >
       <div className="mare-product-visual relative aspect-[4/5] overflow-hidden">
         <Link href={"/product/" + product.slug + "?color=" + encodeURIComponent(color.name)} aria-label={product.name} className="block h-full w-full">
-          <motion.img
-            src={color.card}
-            alt={product.name + " in " + color.name}
-            className="h-full w-full object-cover"
-            whileHover={{ scale: 1.055 }}
-            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            loading="lazy"
-          />
+          <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+            <BagViewer
+              color={color.hex}
+              mode="card"
+              variant={variantForCategory(product.category)}
+              materialKind="leather"
+              ariaLabel={product.name + " in " + color.name + ", three-dimensional view"}
+              className="h-full w-full"
+            />
+          </div>
         </Link>
 
         <span className="pointer-events-none absolute bottom-4 left-4 text-[9px] uppercase tracking-[0.18em] text-ink/50">

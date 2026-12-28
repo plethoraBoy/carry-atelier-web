@@ -10,7 +10,7 @@ import { useStore } from "@/components/StoreProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { BagViewer } from "@/components/three/BagViewer";
 import { money } from "@/lib/format";
-import { FREE_SHIPPING_THRESHOLD, PRODUCTS } from "@/lib/products";
+import { FREE_SHIPPING_THRESHOLD, PRODUCTS, variantForCategory } from "@/lib/products";
 import type { Product } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -69,6 +69,8 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               <BagViewer
                 color={color.hex}
                 mode="product"
+                variant={variantForCategory(product.category)}
+                materialKind="leather"
                 ariaLabel={`${product.name} in ${color.name}, interactive three-dimensional view`}
                 className="h-full w-full"
               />

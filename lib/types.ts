@@ -29,7 +29,6 @@ export type Order = {
     color: string;
     price: number;
     qty: number;
-    image: string;
   }>;
   shipping: ShippingInfo;
   subtotal: number;

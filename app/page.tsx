@@ -2,15 +2,17 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Package, RefreshCw, Scissors } from "lucide-react";
 import { Hero } from "@/components/Hero";
 import { Newsletter } from "@/components/Newsletter";
+import { BagViewer } from "@/components/three/BagViewer";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { PRODUCTS } from "@/lib/products";
+import type { BagVariant } from "@/components/three/bagGeometry";
 
-const CATEGORIES = [
-  { name: "Totes", count: "03 pieces", image: "/images/bag-azure-card.webp", note: "Room to carry more" },
-  { name: "Shoulder", count: "02 pieces", image: "/images/bag-espresso-card.webp", note: "An easy everyday line" },
-  { name: "Crossbody", count: "01 piece", image: "/images/bag-olive-card.webp", note: "Made to move lightly" },
-  { name: "Mini", count: "02 pieces", image: "/images/bag-bone-card.webp", note: "Small scale, full presence" },
+const CATEGORIES: Array<{ name: string; count: string; hex: string; variant: BagVariant; note: string }> = [
+  { name: "Totes", count: "03 pieces", hex: "#36628a", variant: "tote", note: "Room to carry more" },
+  { name: "Shoulder", count: "02 pieces", hex: "#2c2622", variant: "shoulder", note: "An easy everyday line" },
+  { name: "Crossbody", count: "01 piece", hex: "#484e38", variant: "crossbody", note: "Made to move lightly" },
+  { name: "Mini", count: "02 pieces", hex: "#b09e88", variant: "mini", note: "Small scale, full presence" },
 ];
 
 const VALUES = [
@@ -69,13 +71,17 @@ export default function HomePage() {
       <section className="overflow-hidden bg-ink text-ivory">
         <div className="mx-auto grid max-w-[1500px] lg:grid-cols-[1.02fr_0.98fr]">
           <Reveal className="mare-story-image">
-            <img
-              src="/images/bag-detail-body.webp"
-              alt="Close study of leather grain, hand-finished edge and saddle stitching"
-              loading="lazy"
+            <BagViewer
+              color="#2c2622"
+              mode="product"
+              variant="woven"
+              materialKind="weave"
+              yaw={-0.45}
+              ariaLabel="Woven MARE tote, three-dimensional material study"
+              className="h-full w-full"
             />
-            <span className="absolute bottom-6 left-6 border border-ivory/25 bg-ink/50 px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-ivory/80 backdrop-blur-sm">
-              Material study · Full-grain calfskin
+            <span className="absolute bottom-6 left-6 z-10 border border-ivory/25 bg-ink/50 px-4 py-2 text-[9px] uppercase tracking-[0.2em] text-ivory/80 backdrop-blur-sm">
+              Material study · Hand-woven carry
             </span>
           </Reveal>
           <Reveal delay={0.1} className="flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-16 lg:py-24">
@@ -124,12 +130,28 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
             <div className="relative aspect-[3/4] overflow-hidden bg-paper">
-              <img src="/images/bag-detail-handle.webp" alt="Hand-rolled leather handle detail" className="h-full w-full object-cover" loading="lazy" />
-              <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">Handle study</span>
+              <BagViewer
+                color="#2c2622"
+                mode="card"
+                variant="woven"
+                materialKind="weave"
+                yaw={0.75}
+                ariaLabel="Braided woven handles, three-dimensional view"
+                className="h-full w-full"
+              />
+              <span className="absolute bottom-4 left-4 z-10 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">Handle study</span>
             </div>
             <div className="relative mt-10 aspect-[3/4] overflow-hidden bg-paper">
-              <img src="/images/bag-reference.webp" alt="Solen structured leather tote, studio view" className="h-full w-full object-cover" loading="lazy" />
-              <span className="absolute bottom-4 left-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">The Solen tote</span>
+              <BagViewer
+                color="#36628a"
+                mode="card"
+                variant="tote"
+                materialKind="leather"
+                yaw={-0.85}
+                ariaLabel="Solen structured leather tote, three-dimensional view"
+                className="h-full w-full"
+              />
+              <span className="absolute bottom-4 left-4 z-10 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">The Solen tote</span>
             </div>
           </Reveal>
         </div>
@@ -153,13 +175,18 @@ export default function HomePage() {
               <Reveal key={category.name} delay={index * 0.07}>
                 <Link href={"/shop?category=" + category.name} className="group block">
                   <div className="relative aspect-[4/5] overflow-hidden bg-paper">
-                    <img
-                      src={category.image}
-                      alt={category.name + " leather bag collection"}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]"
-                      loading="lazy"
-                    />
-                    <span className="absolute left-4 top-4 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
+                    <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.04]">
+                      <BagViewer
+                        color={category.hex}
+                        mode="card"
+                        variant={category.variant}
+                        materialKind="leather"
+                        yaw={-0.35 - index * 0.18}
+                        ariaLabel={category.name + " leather bag in three dimensions"}
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <span className="absolute left-4 top-4 z-10 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
                       0{index + 1} / 04
                     </span>
                   </div>

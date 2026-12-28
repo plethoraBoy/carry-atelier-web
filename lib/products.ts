@@ -1,8 +1,6 @@
 export type Colorway = {
   name: string;
   hex: string;
-  image: string;
-  card: string;
 };
 
 export type Product = {
@@ -22,25 +20,22 @@ export type Product = {
   care: string;
   rating: number;
   reviews: number;
-  gallery: string[];
   colors: Colorway[];
   featured?: boolean;
 };
 
-const color = (name: string, hex: string, key: string): Colorway => ({
+const color = (name: string, hex: string): Colorway => ({
   name,
   hex,
-  image: `/images/bag-${key}.webp`,
-  card: `/images/bag-${key}-card.webp`,
 });
 
-const ESPRESSO = color("Espresso", "#2c2622", "espresso");
-const AZURE = color("Azure", "#36628a", "azure");
-const BONE = color("Bone", "#b09e88", "bone");
-const OLIVE = color("Olive", "#484e38", "olive");
-const OXBLOOD = color("Oxblood", "#602a26", "oxblood");
-const SLATE = color("Slate", "#3a4048", "slate");
-const COGNAC = color("Cognac", "#7e4e2e", "cognac");
+const ESPRESSO = color("Espresso", "#2c2622");
+const AZURE = color("Azure", "#36628a");
+const BONE = color("Bone", "#b09e88");
+const OLIVE = color("Olive", "#484e38");
+const OXBLOOD = color("Oxblood", "#602a26");
+const SLATE = color("Slate", "#3a4048");
+const COGNAC = color("Cognac", "#7e4e2e");
 
 export const PRODUCTS: Product[] = [
   {
@@ -61,7 +56,6 @@ export const PRODUCTS: Product[] = [
     care: "Wipe with a dry cloth. Condition twice a year with a neutral leather balm.",
     rating: 4.9,
     reviews: 128,
-    gallery: [AZURE.image, "/images/bag-detail-handle.webp", "/images/bag-detail-body.webp", AZURE.card],
     colors: [AZURE, ESPRESSO, BONE, OLIVE, OXBLOOD],
     featured: true,
   },
@@ -83,7 +77,6 @@ export const PRODUCTS: Product[] = [
     care: "Keep away from prolonged moisture. Store in the provided dust bag.",
     rating: 4.8,
     reviews: 64,
-    gallery: [ESPRESSO.image, "/images/bag-detail-body.webp", "/images/bag-detail-handle.webp", ESPRESSO.card],
     colors: [ESPRESSO, COGNAC, SLATE, BONE],
     featured: true,
   },
@@ -104,7 +97,6 @@ export const PRODUCTS: Product[] = [
     care: "Wipe clean with a soft dry cloth.",
     rating: 4.9,
     reviews: 91,
-    gallery: [BONE.image, BONE.card, "/images/bag-detail-handle.webp", "/images/bag-detail-body.webp"],
     colors: [BONE, ESPRESSO, AZURE, OXBLOOD],
     featured: true,
   },
@@ -125,7 +117,6 @@ export const PRODUCTS: Product[] = [
     care: "Condition lightly after rain, then buff with a dry cloth.",
     rating: 4.7,
     reviews: 53,
-    gallery: [OLIVE.image, OLIVE.card, "/images/bag-detail-body.webp", "/images/bag-detail-handle.webp"],
     colors: [OLIVE, SLATE, ESPRESSO, COGNAC],
   },
   {
@@ -147,7 +138,6 @@ export const PRODUCTS: Product[] = [
     care: "Use a soft brush for dust and a neutral balm twice yearly.",
     rating: 4.9,
     reviews: 77,
-    gallery: [OXBLOOD.image, OXBLOOD.card, "/images/bag-detail-handle.webp", "/images/bag-detail-body.webp"],
     colors: [OXBLOOD, ESPRESSO, AZURE, SLATE],
   },
   {
@@ -167,7 +157,6 @@ export const PRODUCTS: Product[] = [
     care: "Store stuffed with tissue to preserve the soft silhouette.",
     rating: 4.8,
     reviews: 42,
-    gallery: [COGNAC.image, COGNAC.card, "/images/bag-detail-body.webp", "/images/bag-detail-handle.webp"],
     colors: [COGNAC, BONE, OLIVE, ESPRESSO],
   },
   {
@@ -187,7 +176,6 @@ export const PRODUCTS: Product[] = [
     care: "Wipe with a dry cloth; avoid direct heat.",
     rating: 4.7,
     reviews: 36,
-    gallery: [SLATE.image, SLATE.card, "/images/bag-detail-handle.webp", "/images/bag-detail-body.webp"],
     colors: [SLATE, AZURE, BONE, ESPRESSO],
   },
   {
@@ -207,7 +195,6 @@ export const PRODUCTS: Product[] = [
     care: "Keep in its dust bag when not in use.",
     rating: 4.9,
     reviews: 29,
-    gallery: [AZURE.card, AZURE.image, "/images/bag-detail-handle.webp", "/images/bag-detail-body.webp"],
     colors: [AZURE, OXBLOOD, ESPRESSO, BONE],
   },
 ];
@@ -218,6 +205,28 @@ export const CATEGORIES = ["All", "Totes", "Shoulder", "Crossbody", "Mini"] as c
 
 export function getProduct(slug: string): Product | undefined {
   return PRODUCTS.find((p) => p.slug === slug);
+}
+
+export type BagCategoryVariant = "tote" | "shoulder" | "crossbody" | "mini";
+
+/** 3D silhouette used to present a category in the WebGL viewers. */
+export function variantForCategory(category: Product["category"]): BagCategoryVariant {
+  switch (category) {
+    case "Shoulder":
+      return "shoulder";
+    case "Crossbody":
+      return "crossbody";
+    case "Mini":
+      return "mini";
+    default:
+      return "tote";
+  }
+}
+
+/** Resolve a stored cart/order colour name back to its colourway hex. */
+export function resolveColorway(slug: string, colorName: string): Colorway | undefined {
+  const product = getProduct(slug);
+  return product?.colors.find((c) => c.name === colorName) ?? product?.colors[0];
 }
 
 export const FREE_SHIPPING_THRESHOLD = 250;

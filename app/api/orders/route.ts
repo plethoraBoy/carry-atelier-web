@@ -64,7 +64,7 @@ export async function POST(request: Request) {
     const order: Order = {
       id: `MR-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
       createdAt: new Date().toISOString(),
-      items: finalTotals.lines.map(({ slug, name, color, price, qty, image }) => ({ slug, name, color, price, qty, image })),
+      items: finalTotals.lines.map(({ slug, name, color, price, qty }) => ({ slug, name, color, price, qty })),
       shipping,
       subtotal: finalTotals.subtotal,
       shippingCost: finalTotals.shippingCost,
