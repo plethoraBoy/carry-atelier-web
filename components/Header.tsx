@@ -35,7 +35,7 @@ export function Header() {
   return (
     <>
       <div className="site-announcement">
-        Considered objects · Complimentary shipping over €250 · Made to be kept
+        Considered objects · Complimentary shipping over ₹25,000 · Made to be kept
       </div>
       <header className={"site-header sticky top-0 z-40 transition-shadow duration-300 " + (scrolled ? "shadow-[0_8px_28px_rgba(33,25,20,0.06)]" : "")}>
         <div className="site-header__inner mx-auto flex max-w-[1600px] items-center justify-between px-5 sm:px-8 lg:px-14">

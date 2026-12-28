@@ -39,7 +39,7 @@ const VALUES = [
 ];
 
 const EXPERIENCE = [
-  { icon: Package, title: "Considered delivery", text: "Complimentary standard shipping on orders over €250, packed in a cotton dust bag and recyclable mailer." },
+  { icon: Package, title: "Considered delivery", text: "Complimentary standard shipping on orders over ₹25,000, packed in a cotton dust bag and recyclable mailer." },
   { icon: RefreshCw, title: "Calm returns", text: "A 30-day return window, so you can live with a piece before deciding to keep it." },
   { icon: Scissors, title: "Workshop care", text: "Lifetime repair of stitches and hardware. A MARE piece is made to stay in use." },
 ];
@@ -260,7 +260,7 @@ export default function HomePage() {
                       />
                     </div>
                     <span className="absolute bottom-4 left-4 z-10 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
-                      {lookProduct.name} · €{lookProduct.price}
+                      {lookProduct.name} · ₹{lookProduct.price.toLocaleString("en-IN")}
                     </span>
                   </div>
                   <div className="mt-4 flex items-start justify-between gap-4">

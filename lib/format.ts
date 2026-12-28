@@ -1,15 +1,15 @@
 export function money(amount: number): string {
-  return new Intl.NumberFormat("en-IE", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "EUR",
+    currency: "INR",
     maximumFractionDigits: 0,
   }).format(amount);
 }
 
 export function moneyExact(amount: number): string {
-  return new Intl.NumberFormat("en-IE", {
+  return new Intl.NumberFormat("en-IN", {
     style: "currency",
-    currency: "EUR",
+    currency: "INR",
     minimumFractionDigits: 2,
   }).format(amount);
 }

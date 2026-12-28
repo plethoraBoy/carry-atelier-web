@@ -12,7 +12,7 @@ export function Collection({ initialCategory = "All" }: { initialCategory?: stri
   );
   const [sort, setSort] = useState("featured");
   const [query, setQuery] = useState("");
-  const [maxPrice, setMaxPrice] = useState(500);
+  const [maxPrice, setMaxPrice] = useState(50000);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   const items = useMemo(() => {
@@ -69,11 +69,11 @@ export function Collection({ initialCategory = "All" }: { initialCategory?: stri
             <div className="flex flex-wrap items-center gap-6 py-5">
               <div className="w-64">
                 <div className="flex justify-between text-[11px] uppercase tracking-[0.14em] text-ink/60">
-                  <span>Maximum price</span><span>€{maxPrice}</span>
+                  <span>Maximum price</span><span>{new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(maxPrice)}</span>
                 </div>
-                <input type="range" min={200} max={500} step={10} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} aria-label="Maximum price" className="mt-2 w-full accent-[#795638]" />
+                <input type="range" min={20000} max={50000} step={1000} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} aria-label="Maximum price" className="mt-2 w-full accent-[#795638]" />
               </div>
-              <button type="button" onClick={() => { setCategory("All"); setQuery(""); setMaxPrice(500); setSort("featured"); }} className="text-[11px] uppercase tracking-[0.14em] text-sky-deep underline underline-offset-4">
+              <button type="button" onClick={() => { setCategory("All"); setQuery(""); setMaxPrice(50000); setSort("featured"); }} className="text-[11px] uppercase tracking-[0.14em] text-sky-deep underline underline-offset-4">
                 Reset all
               </button>
             </div>
@@ -83,14 +83,14 @@ export function Collection({ initialCategory = "All" }: { initialCategory?: stri
 
       <div className="mt-6 flex items-center justify-between text-[11px] uppercase tracking-[0.14em] text-ink/50">
         <span>{items.length} {items.length === 1 ? "piece" : "pieces"}</span>
-        <span>Complimentary shipping over €250</span>
+        <span>Complimentary shipping over ₹25,000</span>
       </div>
 
       {items.length === 0 ? (
         <div className="py-24 text-center">
           <p className="font-display text-3xl">No pieces match that search</p>
           <p className="mt-2 text-sm text-ink/55">Try clearing a filter or exploring the full collection.</p>
-          <button type="button" onClick={() => { setCategory("All"); setQuery(""); setMaxPrice(500); }} className="mt-6 border-b border-ink pb-1 text-xs uppercase tracking-[0.16em]">Show all bags</button>
+          <button type="button" onClick={() => { setCategory("All"); setQuery(""); setMaxPrice(50000); }} className="mt-6 border-b border-ink pb-1 text-xs uppercase tracking-[0.16em]">Show all bags</button>
         </div>
       ) : (
         <div className="mt-10 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">

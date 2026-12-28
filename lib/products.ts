@@ -43,7 +43,7 @@ export const PRODUCTS: Product[] = [
     name: "Solen Structured Tote",
     subtitle: "The everyday architectural carry",
     category: "Totes",
-    price: 340,
+    price: 34000,
     badge: "Bestseller",
     description:
       "A softly structured tote cut from full-grain leather, with a generous interior and hand-rolled handles that settle into the shape of your day.",
@@ -64,7 +64,7 @@ export const PRODUCTS: Product[] = [
     name: "Mira Top Handle",
     subtitle: "Quiet form, considered volume",
     category: "Shoulder",
-    price: 395,
+    price: 39500,
     badge: "New",
     description:
       "A sculpted top-handle bag with a curved base, concealed magnetic closure, and a detachable strap for hands-free hours.",
@@ -85,7 +85,7 @@ export const PRODUCTS: Product[] = [
     name: "Claire Mini Satchel",
     subtitle: "Small scale, full presence",
     category: "Mini",
-    price: 265,
+    price: 26500,
     description:
       "A compact companion with a single adjustable strap, brushed hardware, and just enough room for the things you reach for most.",
     story:
@@ -105,7 +105,7 @@ export const PRODUCTS: Product[] = [
     name: "Noa Crossbody",
     subtitle: "Made to move lightly",
     category: "Crossbody",
-    price: 295,
+    price: 29500,
     description:
       "A flat, easy crossbody with a folded gusset and an exterior slip pocket. Soft enough to wear all day, tidy enough for evening.",
     story:
@@ -124,8 +124,8 @@ export const PRODUCTS: Product[] = [
     name: "Isla Day Bag",
     subtitle: "Room for the whole day",
     category: "Totes",
-    price: 420,
-    compareAt: 480,
+    price: 42000,
+    compareAt: 48000,
     badge: "Archive",
     description:
       "Our most generous silhouette, with a reinforced base, interior laptop sleeve, and two deep exterior pockets.",
@@ -145,7 +145,7 @@ export const PRODUCTS: Product[] = [
     name: "Vesper Shoulder Bag",
     subtitle: "A softer line, a longer strap",
     category: "Shoulder",
-    price: 355,
+    price: 35500,
     description:
       "A relaxed shoulder bag with a gentle slouch and an adjustable strap that sits comfortably on the shoulder or across the body.",
     story:
@@ -164,7 +164,7 @@ export const PRODUCTS: Product[] = [
     name: "Lin Small Tote",
     subtitle: "Light, quiet, everyday",
     category: "Totes",
-    price: 285,
+    price: 28500,
     description:
       "A pared-back small tote with open top, interior key leash, and hand-painted edge finish.",
     story:
@@ -183,7 +183,7 @@ export const PRODUCTS: Product[] = [
     name: "Aude Evening Mini",
     subtitle: "For the hours after dusk",
     category: "Mini",
-    price: 230,
+    price: 23000,
     description:
       "A petite leather pouch with a slim top handle and a hidden chain strap, finished with a hand-burnished edge.",
     story:
@@ -229,9 +229,9 @@ export function resolveColorway(slug: string, colorName: string): Colorway | und
   return product?.colors.find((c) => c.name === colorName) ?? product?.colors[0];
 }
 
-export const FREE_SHIPPING_THRESHOLD = 250;
+export const FREE_SHIPPING_THRESHOLD = 25000;
 export const SHIPPING_OPTIONS = [
   { id: "standard", label: "Standard", detail: "3–5 business days", price: 0, freeAbove: FREE_SHIPPING_THRESHOLD },
-  { id: "express", label: "Express", detail: "1–2 business days", price: 18, freeAbove: Infinity },
-  { id: "courier", label: "Insured courier", detail: "Next business day, signature", price: 32, freeAbove: Infinity },
+  { id: "express", label: "Express", detail: "1–2 business days", price: 1800, freeAbove: Infinity },
+  { id: "courier", label: "Insured courier", detail: "Next business day, signature", price: 3200, freeAbove: Infinity },
 ] as const;

@@ -45,7 +45,7 @@ export function Footer() {
           <div>
             <p className="eyebrow mb-4 text-ivory/45">Details</p>
             <div className="space-y-3 text-sm text-ivory/70">
-              <p>Free standard shipping over €250</p>
+              <p>Free standard shipping over ₹25,000</p>
               <p>30-day returns, no questions asked</p>
               <p>Lifetime stitch & hardware care</p>
               <p className="pt-2 text-xs text-ivory/45">Codes to try: ATELIER10 · FIRST15</p>

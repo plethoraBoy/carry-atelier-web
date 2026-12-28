@@ -39,7 +39,7 @@ export function totals(items: CartItem[], method: ShippingInfo["shippingMethod"]
   const rate = promo ? PROMOS[promo.toUpperCase()] ?? 0 : 0;
   const discount = Math.round(subtotal * rate * 100) / 100;
   const taxable = Math.max(0, subtotal - discount);
-  const tax = Math.round(taxable * 0.2 * 100) / 100; // 20% VAT included in EU displayed total
+  const tax = Math.round(taxable * 0.18 * 100) / 100; // 18% GST included in displayed total
   const total = Math.round((taxable + ship) * 100) / 100;
   return { lines, subtotal, shippingCost: ship, discount, tax, total, rate };
 }

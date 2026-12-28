@@ -107,7 +107,7 @@ export default function AboutPage() {
               Buy it once. <em className="italic text-sky-deep">Keep it forever.</em>
             </h2>
             <p className="mt-6 text-[15px] leading-relaxed text-ink/70">
-              Every MARE bag includes complimentary standard shipping over €250, a 30-day return window, and lifetime repair of stitches and hardware. Send it back to the workshop and we will bring it back to life.
+              Every MARE bag includes complimentary standard shipping over ₹25,000, a 30-day return window, and lifetime repair of stitches and hardware. Send it back to the workshop and we will bring it back to life.
             </p>
             <Link href="/shop" className="mt-8 inline-flex items-center gap-2 bg-ink px-7 py-4 text-[11px] uppercase tracking-[0.18em] text-ivory hover:bg-ink-soft">
               Find your piece <ArrowRight size={15} />
