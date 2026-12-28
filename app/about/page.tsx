@@ -29,12 +29,6 @@ export default function AboutPage() {
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
             We started with a simple question: what would a bag look like if every decision served the person carrying it, rather than a logo? The answer turned out to be quieter, heavier in the hand, and built to outlast trends.
           </p>
-          <div className="mt-10 max-w-2xl border-l border-sky/35 pl-5">
-            <p className="eyebrow text-sky-deep">What is MARE</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink/65 sm:text-[15px]">
-              <span className="font-display text-[1.35em] italic text-ink">Mare</span> means sea — a name for calm movement, depth, and the quiet confidence of things made to last. MARE Carry Atelier is a luxury leather-goods house devoted to considered carry: full-grain materials, small-batch craft, and objects that grow more personal with time.
-            </p>
-          </div>
         </Reveal>
       </section>
 
