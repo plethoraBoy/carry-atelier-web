@@ -54,7 +54,7 @@ export function Footer() {
         </div>
 
         <div className="flex flex-col gap-4 pt-7 text-[11px] uppercase tracking-[0.16em] text-ivory/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} MARE Carry Atelier · A demo storefront</p>
+          <p>© {new Date().getFullYear()} MARE Carry Atelier · Designed &amp; developed by Rocky</p>
           <div className="flex items-center gap-6">
             <Link href="/about" className="inline-flex items-center gap-1 hover:text-ivory">Craft <ArrowUpRight size={12} /></Link>
             <span>Vegetable-tanned · Small batch</span>

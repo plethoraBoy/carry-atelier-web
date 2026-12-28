@@ -5,7 +5,7 @@ import { Newsletter } from "@/components/Newsletter";
 import { BagViewer } from "@/components/three/BagViewer";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, getProduct } from "@/lib/products";
 import type { BagVariant } from "@/components/three/bagGeometry";
 
 const CATEGORIES: Array<{ name: string; count: string; hex: string; variant: BagVariant; note: string }> = [
@@ -13,6 +13,23 @@ const CATEGORIES: Array<{ name: string; count: string; hex: string; variant: Bag
   { name: "Shoulder", count: "02 pieces", hex: "#2c2622", variant: "shoulder", note: "An easy everyday line" },
   { name: "Crossbody", count: "01 piece", hex: "#484e38", variant: "crossbody", note: "Made to move lightly" },
   { name: "Mini", count: "02 pieces", hex: "#b09e88", variant: "mini", note: "Small scale, full presence" },
+];
+
+const LOOKBOOK: Array<{
+  title: string;
+  note: string;
+  slug: string;
+  hex: string;
+  variant: BagVariant;
+  kind: "leather" | "weave";
+  yaw: number;
+  wide?: boolean;
+}> = [
+  { title: "The Everyday Carry", note: "Sculptural volume for the whole day.", slug: "solen-structured-tote", hex: "#36628a", variant: "tote", kind: "leather", yaw: -0.7, wide: true },
+  { title: "Form and Function", note: "A curved base, a concealed closure, nothing extra.", slug: "mira-top-handle", hex: "#2c2622", variant: "shoulder", kind: "leather", yaw: 0.5 },
+  { title: "Material Studies", note: "Vegetable-tanned grain that deepens with wear.", slug: "vesper-shoulder-bag", hex: "#7e4e2e", variant: "shoulder", kind: "leather", yaw: 1.1 },
+  { title: "The Quiet Collection", note: "Flat, light, made to move through the day.", slug: "noa-crossbody", hex: "#484e38", variant: "crossbody", kind: "leather", yaw: 0.3 },
+  { title: "Objects That Last", note: "Small scale, full presence — kept for years.", slug: "claire-mini-satchel", hex: "#b09e88", variant: "mini", kind: "leather", yaw: -0.4 },
 ];
 
 const VALUES = [
@@ -124,9 +141,14 @@ export default function HomePage() {
             <p className="mt-5 max-w-md text-sm leading-[1.95] text-ink/65 sm:text-base">
               No loud branding. No seasonal noise. Just a well-made object that becomes more yours with time.
             </p>
-            <Link href="/about" className="mare-text-link mt-9">
-              Read the atelier story <ArrowRight size={14} />
-            </Link>
+            <div className="mt-9 flex flex-wrap gap-x-7 gap-y-3">
+              <Link href="/about#atelier-tour" className="mare-text-link">
+                Walk the atelier <ArrowRight size={14} />
+              </Link>
+              <Link href="/about" className="mare-text-link text-ink/55">
+                The atelier story
+              </Link>
+            </div>
           </Reveal>
           <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
             <div className="relative aspect-[3/4] overflow-hidden bg-paper">
@@ -201,6 +223,59 @@ export default function HomePage() {
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Lookbook — editorial entries, each rendered as a live 3D view */}
+      <section className="mx-auto max-w-[1500px] px-5 py-20 sm:px-8 lg:px-14 lg:py-28">
+        <Reveal className="flex flex-col justify-between gap-6 border-b border-ink/15 pb-9 sm:flex-row sm:items-end">
+          <div>
+            <p className="eyebrow mare-section-kicker">Lookbook</p>
+            <h2 className="font-display mare-section-title mt-4">Everyday, elevated.</h2>
+          </div>
+          <p className="max-w-xs text-sm leading-relaxed text-ink/60">
+            Pieces in context — turn each one in three dimensions, then visit its page.
+          </p>
+        </Reveal>
+
+        <div className="mt-10 grid gap-x-6 gap-y-12 md:grid-cols-2">
+          {LOOKBOOK.map((entry, i) => {
+            const lookProduct = getProduct(entry.slug);
+            if (!lookProduct) return null;
+            return (
+              <Reveal key={entry.title} delay={i * 0.05} className={entry.wide ? "md:col-span-2" : ""}>
+                <Link href={`/product/${entry.slug}?color=${encodeURIComponent(
+                  lookProduct.colors.find((c) => c.hex.toLowerCase() === entry.hex.toLowerCase())?.name ?? lookProduct.colors[0].name
+                )}`} className="group block">
+                  <div className={`relative overflow-hidden bg-[#2a211a] ${entry.wide ? "aspect-[16/8]" : "aspect-[4/3]"}`}>
+                    <div className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-[1.03]">
+                      <BagViewer
+                        color={entry.hex}
+                        mode="card"
+                        variant={entry.variant}
+                        materialKind={entry.kind}
+                        yaw={entry.yaw}
+                        ariaLabel={`${lookProduct.name}, ${entry.title} lookbook view in three dimensions`}
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <span className="absolute bottom-4 left-4 z-10 bg-ivory/90 px-3 py-1.5 text-[9px] uppercase tracking-[0.16em] text-ink/70">
+                      {lookProduct.name} · €{lookProduct.price}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 className="font-display text-[26px] leading-tight">{entry.title}</h3>
+                      <p className="mt-1 max-w-sm text-sm text-ink/55">{entry.note}</p>
+                    </div>
+                    <span className="mt-1.5 inline-flex shrink-0 items-center gap-1.5 border-b border-ink/30 pb-1 text-[10px] uppercase tracking-[0.16em] transition-colors group-hover:border-sky-deep group-hover:text-sky-deep">
+                      View piece <ArrowUpRight size={12} />
+                    </span>
+                  </div>
+                </Link>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 

@@ -18,6 +18,9 @@ type BagViewerProps = {
   variant?: BagVariant;
   materialKind?: BagMaterialKind;
   yaw?: number;
+  pitch?: number;
+  /** Shared scroll progress for story mode. */
+  storyProgressRef?: React.MutableRefObject<number>;
   ariaLabel: string;
   className?: string;
   onReady?: () => void;
@@ -41,6 +44,8 @@ export function BagViewer({
   variant = "tote",
   materialKind = "leather",
   yaw = 0,
+  pitch = 0,
+  storyProgressRef,
   ariaLabel,
   className = "",
   onReady,
@@ -69,15 +74,34 @@ export function BagViewer({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    let unmountTimer: number | null = null;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (!entry.isIntersecting) setReady(false);
+        if (entry.isIntersecting) {
+          if (unmountTimer !== null) {
+            window.clearTimeout(unmountTimer);
+            unmountTimer = null;
+          }
+          setVisible(true);
+        } else {
+          setReady(false);
+          // Hysteresis: don't tear the canvas down instantly at the viewport
+          // edge — rapid create/destroy churn races R3F's event connect.
+          if (unmountTimer === null) {
+            unmountTimer = window.setTimeout(() => {
+              unmountTimer = null;
+              setVisible(false);
+            }, 800);
+          }
+        }
       },
       { rootMargin: "160px" }
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (unmountTimer !== null) window.clearTimeout(unmountTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -106,7 +130,7 @@ export function BagViewer({
       interaction.current.pitch = Math.min(0.32, Math.max(-0.28, interaction.current.pitch + dy * 0.004));
       return;
     }
-    if (mode !== "hero" || reduceMotion || event.pointerType === "touch") return;
+    if ((mode !== "hero" && mode !== "story") || reduceMotion || event.pointerType === "touch") return;
     const rect = event.currentTarget.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
@@ -116,7 +140,7 @@ export function BagViewer({
 
   const handlePointerLeave = () => {
     dragging.current = null;
-    if (mode === "hero") {
+    if (mode === "hero" || mode === "story") {
       interaction.current.yaw = 0;
       interaction.current.pitch = 0;
     }
@@ -169,6 +193,8 @@ export function BagViewer({
           variant={variant}
           materialKind={materialKind}
           yaw={yaw}
+          pitch={pitch}
+          storyProgressRef={storyProgressRef}
           frameloop="always"
           onReady={() => {
             setReady(true);

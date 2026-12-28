@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/Reveal";
+import { AtelierTour } from "@/components/atelier/AtelierTour";
 import { BagViewer } from "@/components/three/BagViewer";
 
 export const metadata: Metadata = {
@@ -28,6 +29,12 @@ export default function AboutPage() {
           <p className="mt-8 max-w-2xl text-base leading-relaxed text-ink/70 sm:text-lg">
             We started with a simple question: what would a bag look like if every decision served the person carrying it, rather than a logo? The answer turned out to be quieter, heavier in the hand, and built to outlast trends.
           </p>
+          <div className="mt-10 max-w-2xl border-l border-sky/35 pl-5">
+            <p className="eyebrow text-sky-deep">What is MARE</p>
+            <p className="mt-3 text-sm leading-relaxed text-ink/65 sm:text-[15px]">
+              <span className="font-display text-[1.35em] italic text-ink">Mare</span> means sea — a name for calm movement, depth, and the quiet confidence of things made to last. MARE Carry Atelier is a luxury leather-goods house devoted to considered carry: full-grain materials, small-batch craft, and objects that grow more personal with time.
+            </p>
+          </div>
         </Reveal>
       </section>
 
@@ -78,6 +85,8 @@ export default function AboutPage() {
           ))}
         </div>
       </section>
+
+      <AtelierTour />
 
       <section className="relative overflow-hidden bg-paper/70 py-20 lg:py-28">
         <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:px-12">

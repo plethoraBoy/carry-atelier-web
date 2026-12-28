@@ -9,6 +9,11 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useStore } from "@/components/StoreProvider";
 import { ProductCard } from "@/components/ProductCard";
 import { BagViewer } from "@/components/three/BagViewer";
+import {
+  MATERIAL_HOTSPOTS,
+  MaterialHotspotMarkers,
+  MaterialHotspotPanel,
+} from "@/components/three/MaterialHotspots";
 import { money } from "@/lib/format";
 import { FREE_SHIPPING_THRESHOLD, PRODUCTS, variantForCategory } from "@/lib/products";
 import type { Product } from "@/lib/products";
@@ -20,6 +25,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
   const reduce = useReducedMotion();
   const startIdx = Math.max(0, product.colors.findIndex((c) => c.name === initialColor));
   const [colorIdx, setColorIdx] = useState(startIdx);
+  const [hotspot, setHotspot] = useState(MATERIAL_HOTSPOTS[0]);
   const [qty, setQty] = useState(1);
   const [openAccordion, setOpenAccordion] = useState<string | null>("details");
   const root = useRef<HTMLDivElement>(null);
@@ -30,6 +36,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
     setPrevResetKey(resetKey);
     setColorIdx(startIdx);
     setQty(1);
+    setHotspot(MATERIAL_HOTSPOTS[0]);
   }
 
   const color = product.colors[colorIdx] ?? product.colors[0];
@@ -71,10 +78,13 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
                 mode="product"
                 variant={variantForCategory(product.category)}
                 materialKind="leather"
+                yaw={hotspot.yaw}
+                pitch={hotspot.pitch}
                 ariaLabel={`${product.name} in ${color.name}, interactive three-dimensional view`}
                 className="h-full w-full"
               />
             </motion.div>
+            <MaterialHotspotMarkers active={hotspot} onSelect={setHotspot} />
             {product.badge && (
               <span className="absolute left-4 top-4 z-10 bg-ivory/92 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] text-ink">{product.badge}</span>
             )}
@@ -90,6 +100,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               {color.name}
             </span>
           </div>
+          <MaterialHotspotPanel product={product} active={hotspot} />
         </div>
 
         <div className="lg:pt-4">

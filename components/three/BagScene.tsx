@@ -16,10 +16,12 @@ import { SSAOPass } from "three/examples/jsm/postprocessing/SSAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { LeatherBag, type BagMaterialKind } from "@/components/three/LeatherBag";
+import { CameraPath } from "@/components/three/CameraPath";
+import { AmbientShader } from "@/components/shaders/AmbientShader";
 import type { BagVariant } from "@/components/three/bagGeometry";
 
 export type Interaction = { yaw: number; pitch: number };
-export type BagSceneMode = "hero" | "product" | "card";
+export type BagSceneMode = "hero" | "product" | "card" | "story";
 
 type BagSceneProps = {
   color: string;
@@ -28,9 +30,12 @@ type BagSceneProps = {
   reduceMotion: boolean;
   interaction: React.MutableRefObject<Interaction>;
   scrollProgress: React.MutableRefObject<number>;
+  /** Shared scroll progress for story mode (written once by Motion). */
+  storyProgressRef?: React.MutableRefObject<number>;
   variant?: BagVariant;
   materialKind?: BagMaterialKind;
   yaw?: number;
+  pitch?: number;
   frameloop?: "always" | "demand";
   onReady?: () => void;
   onContextLost?: () => void;
@@ -84,59 +89,6 @@ function StudioEnvironment() {
         scale={[8, 8, 1]}
       />
     </Environment>
-  );
-}
-
-/**
- * Height-fog backdrop: warm haze is thickest near the ground plane and
- * thins upward, with a soft sun glow upper-right where the key light sits.
- */
-function FogBackdrop() {
-  const material = useMemo(
-    () =>
-      new THREE.ShaderMaterial({
-        depthWrite: false,
-        uniforms: {
-          topColor: { value: new THREE.Color("#150e08") },
-          horizonColor: { value: new THREE.Color("#57402b") },
-          groundColor: { value: new THREE.Color("#2a1d12") },
-        },
-        vertexShader: /* glsl */ `
-          varying vec3 vWorld;
-          void main() {
-            vec4 world = modelMatrix * vec4(position, 1.0);
-            vWorld = world.xyz;
-            gl_Position = projectionMatrix * viewMatrix * world;
-          }
-        `,
-        fragmentShader: /* glsl */ `
-          uniform vec3 topColor;
-          uniform vec3 horizonColor;
-          uniform vec3 groundColor;
-          varying vec3 vWorld;
-          void main() {
-            float h = clamp((vWorld.y + 2.0) / 12.0, 0.0, 1.0);
-            vec3 col = mix(groundColor, horizonColor, smoothstep(0.0, 0.38, h));
-            col = mix(col, topColor, smoothstep(0.38, 1.0, h));
-            // Height fog band: densest haze hugs the ground plane.
-            float fogBand = exp(-max(vWorld.y + 1.4, 0.0) * 0.55);
-            col = mix(col, horizonColor * 1.15, fogBand * 0.45);
-            // Soft glow toward the low sun (upper right).
-            float sunGlow = pow(clamp(1.0 - distance(vWorld.xy, vec2(7.0, 4.5)) / 16.0, 0.0, 1.0), 2.0);
-            col += vec3(1.0, 0.72, 0.42) * sunGlow * 0.28;
-            gl_FragColor = vec4(col, 1.0);
-          }
-        `,
-      }),
-    []
-  );
-  useEffect(() => {
-    return () => material.dispose();
-  }, [material]);
-  return (
-    <mesh position={[0, 2, -9]} material={material} renderOrder={-1}>
-      <planeGeometry args={[48, 26]} />
-    </mesh>
   );
 }
 
@@ -287,9 +239,11 @@ function Rig({
   interaction,
   scrollProgress,
   yawOffset = 0,
+  pitchOffset = 0,
   children,
 }: Pick<BagSceneProps, "mode" | "reduceMotion" | "interaction" | "scrollProgress"> & {
   yawOffset?: number;
+  pitchOffset?: number;
   children: React.ReactNode;
 }) {
   const group = useRef<THREE.Group>(null);
@@ -306,7 +260,7 @@ function Rig({
     const idle = reduceMotion || mode === "card" ? 0 : Math.sin(clock.current * 0.45) * 0.055;
     const baseYaw =
       mode === "hero" ? -0.44 + scroll * 0.52 + yawOffset : mode === "card" ? -0.55 + yawOffset : -0.36 + yawOffset;
-    const basePitch = mode === "hero" ? 0.04 + scroll * 0.1 : 0.06;
+    const basePitch = (mode === "hero" ? 0.04 + scroll * 0.1 : 0.06) + pitchOffset;
 
     if (group.current) {
       const targetYaw = baseYaw + interaction.current.yaw + idle;
@@ -350,9 +304,11 @@ export function BagScene({
   reduceMotion,
   interaction,
   scrollProgress,
+  storyProgressRef,
   variant = "tote",
   materialKind = "leather",
   yaw = 0,
+  pitch = 0,
   frameloop = "always",
   onReady,
   onContextLost,
@@ -403,17 +359,29 @@ export function BagScene({
 
       <Suspense fallback={null}>
         <StudioEnvironment />
-        {mode !== "card" && <FogBackdrop />}
-        {mode !== "card" && <LightShaft intensity={mode === "hero" ? 0.1 : 0.07} />}
-        <Rig
-          mode={mode}
-          reduceMotion={reduceMotion}
-          interaction={interaction}
-          scrollProgress={scrollProgress}
-          yawOffset={yaw}
-        >
-          <LeatherBag color={color} detail={mode} variant={variant} materialKind={materialKind} />
-        </Rig>
+        {mode !== "card" && <AmbientShader progressRef={storyProgressRef} reduceMotion={reduceMotion} />}
+        {mode !== "card" && <LightShaft intensity={mode === "hero" || mode === "story" ? 0.1 : 0.07} />}
+        {mode === "story" && storyProgressRef ? (
+          <CameraPath progressRef={storyProgressRef} interaction={interaction} reduceMotion={reduceMotion}>
+            <LeatherBag color={color} detail="hero" variant={variant} materialKind={materialKind} />
+          </CameraPath>
+        ) : (
+          <Rig
+            mode={mode}
+            reduceMotion={reduceMotion}
+            interaction={interaction}
+            scrollProgress={scrollProgress}
+            yawOffset={yaw}
+            pitchOffset={pitch}
+          >
+            <LeatherBag
+              color={color}
+              detail={mode === "story" ? "hero" : mode}
+              variant={variant}
+              materialKind={materialKind}
+            />
+          </Rig>
+        )}
         <Plinth high={high} reflective={cinematic} />
         <ContactShadows
           position={[0, -1.318, 0]}
