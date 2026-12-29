@@ -78,6 +78,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
                 mode="product"
                 variant={product.variant}
                 materialKind={product.materialKind}
+                modelUrl={product.model?.modelUrl}
                 yaw={hotspot.yaw}
                 pitch={hotspot.pitch}
                 autoRotate={product.model?.autoRotate ?? false}

@@ -34,6 +34,8 @@ type BagSceneProps = {
   storyProgressRef?: React.MutableRefObject<number>;
   variant?: BagVariant;
   materialKind?: BagMaterialKind;
+  /** GLB path when the product ships a model file. */
+  modelUrl?: string;
   yaw?: number;
   pitch?: number;
   frameloop?: "always" | "demand";
@@ -313,6 +315,7 @@ export function BagScene({
   storyProgressRef,
   variant = "tote",
   materialKind = "leather",
+  modelUrl,
   yaw = 0,
   pitch = 0,
   frameloop = "always",
@@ -321,14 +324,15 @@ export function BagScene({
 }: BagSceneProps) {
   const high = quality === "high";
   const cinematic = high && mode !== "card";
+  const isCard = mode === "card";
   return (
     <Canvas
       frameloop={frameloop}
-      shadows={high ? "soft" : true}
-      dpr={mode === "card" ? [1, 1.5] : high ? [1, 1.75] : [1, 1.15]}
+      shadows={isCard ? false : high ? "soft" : true}
+      dpr={isCard ? [1, 1] : high ? [1, 1.75] : [1, 1.15]}
       gl={{
         alpha: true,
-        antialias: true,
+        antialias: !isCard,
         powerPreference: "high-performance",
         // ACES filmic tone mapping is applied by OutputPass (last in the
         // chain) when post-processing runs; standalone card renders use it
@@ -369,7 +373,7 @@ export function BagScene({
         {mode !== "card" && <LightShaft intensity={mode === "hero" || mode === "story" ? 0.1 : 0.07} />}
         {mode === "story" && storyProgressRef ? (
           <CameraPath progressRef={storyProgressRef} interaction={interaction} reduceMotion={reduceMotion}>
-            <LeatherBag color={color} detail="hero" variant={variant} materialKind={materialKind} />
+            <LeatherBag color={color} detail="hero" variant={variant} materialKind={materialKind} modelUrl={modelUrl} />
           </CameraPath>
         ) : (
           <Rig
@@ -385,20 +389,23 @@ export function BagScene({
               detail={mode === "story" ? "hero" : mode}
               variant={variant}
               materialKind={materialKind}
+              modelUrl={modelUrl}
             />
           </Rig>
         )}
-        <Plinth high={high} reflective={cinematic} />
-        <ContactShadows
-          position={[0, -1.318, 0]}
-          scale={8.8}
-          opacity={0.62}
-          blur={high ? 2.5 : 1.8}
-          far={3.2}
-          resolution={high ? 512 : 256}
-          color="#120b07"
-          frames={1}
-        />
+        {!isCard && <Plinth high={high} reflective={cinematic} />}
+        {!isCard && (
+          <ContactShadows
+            position={[0, -1.318, 0]}
+            scale={8.8}
+            opacity={0.62}
+            blur={high ? 2.5 : 1.8}
+            far={3.2}
+            resolution={high ? 512 : 256}
+            color="#120b07"
+            frames={1}
+          />
+        )}
       </Suspense>
       {cinematic && <Effects />}
     </Canvas>

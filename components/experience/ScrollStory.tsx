@@ -144,6 +144,7 @@ export function ScrollStory() {
             variant={product.variant}
             materialKind={product.materialKind}
             storyProgressRef={progressRef}
+            modelUrl={product.model?.modelUrl}
             ariaLabel={`${product.name} in ${color.name}, three-dimensional scroll story`}
           />
         </div>

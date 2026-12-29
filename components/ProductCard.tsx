@@ -32,6 +32,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
               mode="card"
               variant={product.variant}
               materialKind={product.materialKind}
+              modelUrl={product.model?.modelUrl}
               ariaLabel={product.name + " in " + color.name + ", three-dimensional view"}
               className="h-full w-full"
             />

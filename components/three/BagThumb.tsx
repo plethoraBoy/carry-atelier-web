@@ -23,6 +23,7 @@ export function BagThumb({
       mode="card"
       variant={variant}
       materialKind={materialKind}
+      modelUrl={product?.model?.modelUrl}
       ariaLabel={label}
       className="h-full w-full"
     />

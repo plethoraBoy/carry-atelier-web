@@ -4,7 +4,14 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { StarBag } from "@/components/three/StarBag";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
-import { useTexture } from "@react-three/drei";
+import { Gltf, useTexture } from "@react-three/drei";
+
+const TEXTURE_KINDS = ["leather", "weave", "crochet", "knit", "canvas"] as const;
+for (const kind of TEXTURE_KINDS) {
+  useTexture.preload(`/textures/${kind}-grain.webp`);
+  useTexture.preload(`/textures/${kind}-normal.webp`);
+  useTexture.preload(`/textures/${kind}-roughness.webp`);
+}
 import {
   BAG_PROFILES,
   TOTE_PROFILE,
@@ -29,11 +36,16 @@ type LeatherBagProps = {
   detail?: "hero" | "product" | "card";
   variant?: BagVariant;
   materialKind?: BagMaterialKind;
+  /** GLB path when the product ships a model file (e.g. the star bag). */
+  modelUrl?: string;
 };
 
 export function LeatherBag(props: LeatherBagProps) {
   // Étoile is a fully sculptural model of its own — not a tote variant.
   if (props.variant === "star") {
+    // Products with model.kind === "glb" render their file; others fall back
+    // to the procedural StarBag.
+    if (props.modelUrl) return <Gltf src={props.modelUrl} />;
     return <StarBag color={props.color} detail={props.detail ?? "hero"} />;
   }
   return <StructuredBag {...props} />;

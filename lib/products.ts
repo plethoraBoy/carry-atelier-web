@@ -57,6 +57,9 @@ export type ProductModelConfig = {
   autoRotate?: boolean;
 };
 
+/** GLB for the signature star bag (variant "star" products). */
+export const STAR_BAG_MODEL_URL = "/models/etoile-star.glb";
+
 const c = (name: string, hex: string): Colorway => ({ name, hex });
 const ESPRESSO = c("Espresso", "#2c2622");
 const AZURE = c("Azure", "#36628a");

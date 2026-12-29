@@ -24,6 +24,8 @@ type BagViewerProps = {
   zoomControls?: boolean;
   /** Shared scroll progress for story mode. */
   storyProgressRef?: React.MutableRefObject<number>;
+  /** GLB path when the product ships a model file. */
+  modelUrl?: string;
   ariaLabel: string;
   className?: string;
   onReady?: () => void;
@@ -51,6 +53,7 @@ export function BagViewer({
   autoRotate = false,
   zoomControls = true,
   storyProgressRef,
+  modelUrl,
   ariaLabel,
   className = "",
   onReady,
@@ -99,34 +102,19 @@ export function BagViewer({
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    let unmountTimer: number | null = null;
+    // Mount when near the viewport and keep mounted. Unmount/remount churn
+    // causes visible blinking and forces texture/GL reinitialisation.
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          if (unmountTimer !== null) {
-            window.clearTimeout(unmountTimer);
-            unmountTimer = null;
-          }
           setVisible(true);
-        } else {
-          setReady(false);
-          // Hysteresis: don't tear the canvas down instantly at the viewport
-          // edge — rapid create/destroy churn races R3F's event connect.
-          if (unmountTimer === null) {
-            unmountTimer = window.setTimeout(() => {
-              unmountTimer = null;
-              setVisible(false);
-            }, 800);
-          }
+          observer.disconnect();
         }
       },
-      { rootMargin: "160px" }
+      { rootMargin: "260px" }
     );
     observer.observe(el);
-    return () => {
-      observer.disconnect();
-      if (unmountTimer !== null) window.clearTimeout(unmountTimer);
-    };
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -246,10 +234,11 @@ export function BagViewer({
           scrollProgress={scrollProgress}
           variant={variant}
           materialKind={materialKind}
+          modelUrl={modelUrl}
           yaw={yaw}
           pitch={pitch}
           storyProgressRef={storyProgressRef}
-          frameloop="always"
+          frameloop={mode === "card" ? "demand" : "always"}
           onReady={() => {
             setReady(true);
             onReady?.();
