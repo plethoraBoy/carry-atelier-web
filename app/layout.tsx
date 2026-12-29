@@ -7,11 +7,11 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { Toast } from "@/components/Toast";
 
 export const metadata: Metadata = {
-  title: { default: "MARE — Carry Atelier", template: "%s · MARE" },
-  description: "Sculptural leather carry goods, considered in every detail. Full-grain leather, small batches and pieces designed to be kept.",
+  title: { default: "Carry Atelier — Handcrafted bags", template: "%s · Carry Atelier" },
+  description: "Handcrafted bags in woven textile, crochet, knit and full-grain leather — including the signature Étoile star bag. Small batches, made to be kept.",
   openGraph: {
-    title: "MARE — Carry Atelier",
-    description: "Sculptural leather carry goods, considered in every detail.",
+    title: "Carry Atelier — Handcrafted bags",
+    description: "Handcrafted bags in woven textile, crochet, knit and full-grain leather, led by the signature Étoile star woven bag.",
     type: "website",
   },
 };

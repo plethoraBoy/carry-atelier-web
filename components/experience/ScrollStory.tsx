@@ -77,15 +77,12 @@ function Annotation({
 }
 
 export function ScrollStory() {
-  const found = getProduct("solen-structured-tote");
+  const found = getProduct("etoile-star-woven-bag");
   const product: Product = found ?? PRODUCTS[0];
   const { add, wishlist, toggleWish } = useStore();
   const reduce = Boolean(useReducedMotion());
 
-  const espressoIdx = Math.max(
-    0,
-    product.colors.findIndex((c) => c.name === "Espresso")
-  );
+  const espressoIdx = 0;
   const [colorIdx, setColorIdx] = useState(espressoIdx);
   const color = product.colors[colorIdx] ?? product.colors[0];
   const saved = wishlist.includes(product.slug);
@@ -137,17 +134,17 @@ export function ScrollStory() {
   };
 
   return (
-    <section ref={sectionRef} className="relative h-[340svh]" aria-label="Solen tote — scroll story">
+    <section ref={sectionRef} className="relative h-[340svh]" aria-label="Étoile star woven bag — scroll story">
       <div className="sticky top-0 h-svh overflow-hidden bg-[#211914]">
         {/* 3D stage (spline camera driven by the shared progress ref) */}
         <div className="absolute inset-0">
           <BagViewer
             color={color.hex}
             mode="story"
-            variant="tote"
-            materialKind="leather"
+            variant={product.variant}
+            materialKind={product.materialKind}
             storyProgressRef={progressRef}
-            ariaLabel={`Solen structured tote in ${color.name}, three-dimensional scroll story`}
+            ariaLabel={`${product.name} in ${color.name}, three-dimensional scroll story`}
           />
         </div>
 
@@ -169,15 +166,14 @@ export function ScrollStory() {
             transition={{ duration: 0.8, ease: EASE }}
           >
             <p className="eyebrow" style={{ color: "#876545" }}>
-              MARE · Objects in leather · No. 01
+              Carry Atelier · Handwoven objects · No. 01
             </p>
             <h1 className="font-display mt-5 text-[clamp(3.4rem,8.5vw,7.2rem)] leading-[0.95] text-ink">
               Carry
               <span className="block italic text-[#795638]">the lasting.</span>
             </h1>
             <p className="mt-6 max-w-md text-[15px] leading-relaxed text-ink/70 sm:text-base">
-              Sculptural silhouettes in full-grain leather. Thoughtful details, made in small
-              batches and designed to become part of your everyday.
+              A sculptural star, woven by hand. Our signature bag — and the starting point for a collection of handbags made to be kept.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
               <Link
@@ -194,7 +190,7 @@ export function ScrollStory() {
               </Link>
             </div>
             <p className="mt-10 text-[10px] uppercase tracking-[0.18em] text-ink/50">
-              No. 01 — Solen Structured Tote · {color.name} · {money(product.price)}
+              No. 01 — Étoile Star Woven Bag · {color.name} · {money(product.price)}
             </p>
           </motion.div>
         </motion.div>
@@ -235,7 +231,7 @@ export function ScrollStory() {
         >
           <div className="bg-[#f5f0e8]/95 p-6 text-ink shadow-[0_24px_60px_rgba(12,8,5,0.35)] backdrop-blur-md sm:p-8">
             <p className="eyebrow" style={{ color: "#876545" }}>
-              No. 01 · {product.category}
+              No. 01 · {product.collection} · {product.category}
             </p>
             <h2 className="font-display mt-3 text-[2rem] leading-[1.05]">{product.name}</h2>
             <div className="mt-3 flex items-baseline gap-3">

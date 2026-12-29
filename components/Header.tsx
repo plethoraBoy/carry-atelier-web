@@ -48,8 +48,8 @@ export function Header() {
             {menuOpen ? <X size={19} strokeWidth={1.5} /> : <Menu size={19} strokeWidth={1.5} />}
           </button>
 
-          <Link href="/" className="group flex items-center gap-3" aria-label="MARE home">
-            <span className="site-header__logo font-display text-[28px] leading-none sm:text-[31px]">MARE</span>
+          <Link href="/" className="group flex items-center gap-3" aria-label="Carry Atelier home">
+            <span className="site-header__logo font-display text-[28px] leading-none sm:text-[31px]">Carry Atelier</span>
             <span className="hidden h-7 w-px bg-ink/20 sm:block" />
             <span className="hidden pt-0.5 text-[8px] uppercase leading-[1.5] tracking-[0.2em] text-ink/55 sm:block">Carry<br />atelier</span>
           </Link>

@@ -8,7 +8,7 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
-export type BagVariant = "tote" | "shoulder" | "crossbody" | "mini" | "woven";
+export type BagVariant = "tote" | "shoulder" | "crossbody" | "mini" | "woven" | "star" | "geometric" | "sculptural";
 
 export interface BagProfile {
   height: number;
@@ -27,6 +27,13 @@ export interface BagProfile {
   cornerDroop: number;
   cornerWiden: number;
   fitScale: number;
+  /** Star-burst silhouette modulation (0 = off). */
+  starAmp?: number;
+  starPoints?: number;
+  /** Horizontal shear for sculptural asymmetry. */
+  skew?: number;
+  /** Flat-shaded facets for geometric constructions. */
+  facet?: boolean;
 }
 
 export const TOTE_PROFILE: BagProfile = {
@@ -119,6 +126,63 @@ export const BAG_PROFILES: Record<BagVariant, BagProfile> = {
     cornerWiden: 0.13,
     fitScale: 0.88,
   },
+  // Sculptural star silhouette: 5-point radial modulation around the body,
+  // tallest at the belly, gathered at top — echoes the reference woven bag.
+  star: {
+    ...TOTE_PROFILE,
+    height: 2.5,
+    hwBottom: 1.7,
+    hwTop: 1.28,
+    hdBottom: 0.72,
+    hdTop: 0.5,
+    bellyW: 0.22,
+    bellyD: 0.16,
+    exponent: 2.6,
+    handleApex: 3.35,
+    handleSpread: 0.78,
+    handleWidth: 0.18,
+    handleThickness: 0.06,
+    handleKind: "braid",
+    cornerDroop: 0.3,
+    cornerWiden: 0.2,
+    fitScale: 0.86,
+    starAmp: 0.3,
+    starPoints: 5,
+  },
+  geometric: {
+    ...TOTE_PROFILE,
+    height: 2.3,
+    hwBottom: 1.5,
+    hwTop: 1.42,
+    hdBottom: 0.52,
+    hdTop: 0.48,
+    bellyW: 0.0,
+    bellyD: 0.0,
+    exponent: 8,
+    handleApex: 2.75,
+    handleSpread: 1.05,
+    handleWidth: 0.14,
+    handleThickness: 0.06,
+    fitScale: 0.9,
+    facet: true,
+  },
+  sculptural: {
+    ...TOTE_PROFILE,
+    height: 2.35,
+    hwBottom: 1.45,
+    hwTop: 1.15,
+    hdBottom: 0.6,
+    hdTop: 0.42,
+    bellyW: 0.12,
+    bellyD: 0.08,
+    exponent: 3.4,
+    handleApex: 3.0,
+    handleSpread: 0.95,
+    handleWidth: 0.15,
+    handleThickness: 0.05,
+    fitScale: 0.9,
+    skew: 0.16,
+  },
 };
 
 /** Superellipse cross-section of the softly structured tote at height t (0 bottom → 1 top). */
@@ -153,7 +217,18 @@ export function bagCrossSection(
   const nearBottom = Math.min(1, Math.max(0, 1 - t / 0.22));
   x *= 1 + profile.cornerWiden * corner * nearBottom;
   y -= profile.cornerDroop * corner * nearBottom * nearBottom;
-  return new THREE.Vector3(x, y, z);
+  // Star-burst: radial scalloping strongest at the belly so the front reads
+  // as folded woven points, easing to the gathered rim at top.
+  let sx = x, sz = z;
+  if (profile.starAmp) {
+    const pts = profile.starPoints ?? 5;
+    const burst = Math.sin(t * Math.PI * 0.82 + 0.18);
+    const scallop = 1 + profile.starAmp * burst * Math.cos(theta * pts);
+    sx = x * scallop; sz = z * (1 + profile.starAmp * 0.55 * burst * Math.cos(theta * pts));
+    y += profile.starAmp * 0.35 * burst * Math.cos(theta * pts) * Math.abs(Math.sin(theta * pts * 0.5));
+  }
+  if (profile.skew) sx += profile.skew * (t - 0.4) * 1.6;
+  return new THREE.Vector3(sx, y, sz);
 }
 
 /** Closed, softly bevelled body with continuous UVs for tileable grain. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { BagViewer } from "@/components/three/BagViewer";
-import { getProduct, resolveColorway, variantForCategory } from "@/lib/products";
+import { getProduct, resolveColorway } from "@/lib/products";
 
 /** Live 3D thumbnail for cart / checkout / order line items (no flat photo). */
 export function BagThumb({
@@ -15,13 +15,14 @@ export function BagThumb({
 }) {
   const product = getProduct(slug);
   const hex = resolveColorway(slug, color)?.hex ?? "#6a5443";
-  const variant = product ? variantForCategory(product.category) : "tote";
+  const variant = product?.variant ?? "tote";
+  const materialKind = product?.materialKind ?? "leather";
   return (
     <BagViewer
       color={hex}
       mode="card"
       variant={variant}
-      materialKind="leather"
+      materialKind={materialKind}
       ariaLabel={label}
       className="h-full w-full"
     />

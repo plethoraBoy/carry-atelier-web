@@ -20,7 +20,7 @@ import { CameraPath } from "@/components/three/CameraPath";
 import { AmbientShader } from "@/components/shaders/AmbientShader";
 import type { BagVariant } from "@/components/three/bagGeometry";
 
-export type Interaction = { yaw: number; pitch: number };
+export type Interaction = { yaw: number; pitch: number; zoom?: number; autoRotate?: boolean };
 export type BagSceneMode = "hero" | "product" | "card" | "story";
 
 type BagSceneProps = {
@@ -249,6 +249,7 @@ function Rig({
   const group = useRef<THREE.Group>(null);
   const camera = useRef<THREE.PerspectiveCamera>(null);
   const clock = useRef(0);
+  const autoAngle = useRef(0);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -263,7 +264,7 @@ function Rig({
     const basePitch = (mode === "hero" ? 0.04 + scroll * 0.1 : 0.06) + pitchOffset;
 
     if (group.current) {
-      const targetYaw = baseYaw + interaction.current.yaw + idle;
+      const targetYaw = baseYaw + interaction.current.yaw + idle + (mode === "product" ? autoAngle.current : 0);
       const targetPitch = basePitch + interaction.current.pitch;
       group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, targetYaw, 3.4, dt);
       group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, targetPitch, 3.4, dt);
@@ -275,9 +276,14 @@ function Rig({
       const targetX = mode === "hero" ? 3.9 - scroll * 2.2 : mode === "card" ? 3.2 : 2.8;
       const targetY = mode === "hero" ? 2.0 + scroll * 1.15 : mode === "card" ? 1.7 : 1.55;
       const targetZ = mode === "hero" ? 8.6 - scroll * 0.7 : mode === "card" ? 8.6 : 8.2;
-      camera.current.position.x = THREE.MathUtils.damp(camera.current.position.x, targetX, 2.6, dt);
-      camera.current.position.y = THREE.MathUtils.damp(camera.current.position.y, targetY, 2.6, dt);
-      camera.current.position.z = THREE.MathUtils.damp(camera.current.position.z, targetZ, 2.6, dt);
+      // Product zoom: wheel/pinch/buttons scale the dolly distance (clamped).
+      const zoom = mode === "product" ? (interaction.current.zoom ?? 1) : 1;
+      if (mode === "product" && interaction.current.autoRotate && !reduceMotion) {
+        autoAngle.current += dt * 0.35;
+      }
+      camera.current.position.x = THREE.MathUtils.damp(camera.current.position.x, targetX * zoom, 2.6, dt);
+      camera.current.position.y = THREE.MathUtils.damp(camera.current.position.y, targetY * zoom, 2.6, dt);
+      camera.current.position.z = THREE.MathUtils.damp(camera.current.position.z, targetZ * zoom, 2.6, dt);
       camera.current.lookAt(0, 0.42 + scroll * 0.12, 0);
     }
   });

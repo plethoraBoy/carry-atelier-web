@@ -4,7 +4,7 @@ import { Reveal } from "@/components/Reveal";
 
 export const metadata: Metadata = {
   title: "The Collection",
-  description: "Eight considered leather bag silhouettes, cut in small batches across seven colourways.",
+  description: "Twelve handcrafted bags across six collections — woven textile, crochet, knit, canvas and full-grain leather.",
 };
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ category?: string }> }) {
@@ -19,7 +19,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </h1>
         </div>
         <p className="max-w-sm text-sm leading-relaxed text-ink/65">
-          Eight silhouettes, one house language. Choose a shape, then a colourway — every piece is cut from full-grain leather and finished by hand.
+          Twelve pieces, six collections, one house language. Filter by collection, material, colourway or price — woven, crocheted, knitted and cut in leather, each made in small batches.
         </p>
       </Reveal>
       <Collection initialCategory={category} />

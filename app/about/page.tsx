@@ -7,12 +7,12 @@ import { BagViewer } from "@/components/three/BagViewer";
 
 export const metadata: Metadata = {
   title: "The Atelier",
-  description: "Inside MARE: full-grain leather, vegetable tanning, saddle stitching, and small-batch carry goods.",
+  description: "Inside Carry Atelier: hand weaving, crochet and knit, full-grain leather, saddle stitching and small-batch carry goods.",
 };
 
 const STEPS = [
-  { no: "01", title: "Hide selection", text: "Each hide is inspected by hand for grain consistency and natural character. Only the top 20% makes it into a MARE bag." },
-  { no: "02", title: "Pattern & cut", text: "Panels are cut so the grain runs continuously across the front. No corrected leather, no embossed grain, no logos." },
+  { no: "01", title: "Material selection", text: "Each hide, yarn and woven strip is inspected by hand for consistency and natural character. Only the top 20% makes it into a Carry Atelier bag." },
+  { no: "02", title: "Pattern & construction", text: "Pieces are loomed, crocheted, knitted or cut so the structure runs continuously across the front. No corrected leather, no imitations, no logos." },
   { no: "03", title: "Saddle stitch", text: "Two needles, one thread, locked by hand at every seam. If a stitch ever gives way, we repair it for life." },
   { no: "04", title: "Edge burnish", text: "Edges are sanded, waxed and burnished in six passes until they are smooth to the touch and sealed against moisture." },
 ];
@@ -22,7 +22,7 @@ export default function AboutPage() {
     <div>
       <section className="mx-auto max-w-[1440px] px-5 pb-16 pt-14 sm:px-8 lg:px-12 lg:pb-24 lg:pt-20">
         <Reveal className="max-w-4xl">
-          <p className="eyebrow text-sky-deep">The MARE atelier</p>
+          <p className="eyebrow text-sky-deep">The Carry Atelier atelier</p>
           <h1 className="font-display mt-5 text-[clamp(3.2rem,7.6vw,7.4rem)] leading-[0.95]">
             Made slowly, <em className="italic text-sky-deep">carried often.</em>
           </h1>
@@ -40,16 +40,16 @@ export default function AboutPage() {
             variant="woven"
             materialKind="weave"
             yaw={-0.25}
-            ariaLabel="MARE woven tote, three-dimensional studio view"
+            ariaLabel="Carry Atelier woven tote, three-dimensional studio view"
             className="h-full w-full"
           />
         </div>
         <div className="flex items-center bg-ink px-5 py-16 text-ivory sm:px-10 lg:px-16 lg:py-24">
           <Reveal className="max-w-lg">
             <p className="eyebrow text-sky">Our materials</p>
-            <h2 className="font-display mt-5 text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.05]">Leather that keeps a record.</h2>
+            <h2 className="font-display mt-5 text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.05]">Materials that keep a record.</h2>
             <p className="mt-7 text-[15px] leading-relaxed text-ivory/70">
-              Full-grain calfskin from family tanneries in Tuscany, vegetable-tanned over several weeks in pits of oak and mimosa bark. It arrives firm and pale, then darkens and softens wherever your hands and shoulders meet it.
+              Alongside full-grain calfskin from family tanneries in Tuscany — vegetable-tanned over weeks in oak and mimosa bark — we work in hand-woven textile strips, crocheted and knitted cotton yarns, and slub canvas. Each material arrives with its own character, then darkens, softens and records use.
             </p>
             <p className="mt-5 text-[15px] leading-relaxed text-ivory/70">
               Hardware is solid brushed brass. Linings are organic cotton twill or suede. Nothing is plated, printed, or bonded — everything can be repaired.
@@ -101,7 +101,7 @@ export default function AboutPage() {
               Buy it once. <em className="italic text-sky-deep">Keep it forever.</em>
             </h2>
             <p className="mt-6 text-[15px] leading-relaxed text-ink/70">
-              Every MARE bag includes complimentary standard shipping over ₹25,000, a 30-day return window, and lifetime repair of stitches and hardware. Send it back to the workshop and we will bring it back to life.
+              Every Carry Atelier bag includes complimentary standard shipping over ₹25,000, a 30-day return window, and lifetime repair of stitches, weaving and hardware. Send it back to the workshop and we will bring it back to life.
             </p>
             <Link href="/shop" className="mt-8 inline-flex items-center gap-2 bg-ink px-7 py-4 text-[11px] uppercase tracking-[0.18em] text-ivory hover:bg-ink-soft">
               Find your piece <ArrowRight size={15} />

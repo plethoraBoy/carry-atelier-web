@@ -15,7 +15,7 @@ import {
   MaterialHotspotPanel,
 } from "@/components/three/MaterialHotspots";
 import { money } from "@/lib/format";
-import { FREE_SHIPPING_THRESHOLD, PRODUCTS, variantForCategory } from "@/lib/products";
+import { FREE_SHIPPING_THRESHOLD, relatedProducts } from "@/lib/products";
 import type { Product } from "@/lib/products";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -41,7 +41,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
 
   const color = product.colors[colorIdx] ?? product.colors[0];
   const saved = wishlist.includes(product.slug);
-  const related = PRODUCTS.filter((p) => p.slug !== product.slug && (p.category === product.category || p.featured)).slice(0, 3);
+  const related = relatedProducts(product, 3);
 
   useEffect(() => {
     if (reduce || !root.current) return;
@@ -76,10 +76,11 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               <BagViewer
                 color={color.hex}
                 mode="product"
-                variant={variantForCategory(product.category)}
-                materialKind="leather"
+                variant={product.variant}
+                materialKind={product.materialKind}
                 yaw={hotspot.yaw}
                 pitch={hotspot.pitch}
+                autoRotate={product.model?.autoRotate ?? false}
                 ariaLabel={`${product.name} in ${color.name}, interactive three-dimensional view`}
                 className="h-full w-full"
               />
@@ -94,7 +95,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               </span>
             </div>
             <div className="pointer-events-none absolute bottom-4 left-4 z-10 flex items-center gap-2 bg-ivory/90 px-3 py-2 text-[10px] uppercase tracking-[0.14em] text-ink/70">
-              <Rotate3d size={14} /> Drag to rotate
+              <Rotate3d size={14} /> Drag to rotate · Scroll or pinch to zoom
             </div>
             <span className="absolute bottom-4 right-4 z-10 bg-ivory/90 px-3 py-1.5 text-[10px] tabular-nums tracking-[0.16em] text-ink">
               {color.name}
@@ -105,7 +106,7 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
 
         <div className="lg:pt-4">
           <div data-pd-reveal>
-            <p className="eyebrow text-sky-deep">{product.category} · No. {String(PRODUCTS.indexOf(product) + 1).padStart(2, "0")}</p>
+            <p className="eyebrow text-sky-deep">{product.collection} · {product.category} · {product.id}</p>
             <h1 className="font-display mt-3 text-[clamp(2.7rem,4.6vw,4.6rem)] leading-[1.02]">{product.name}</h1>
             <p className="mt-2 font-display text-xl italic text-ink/60">{product.subtitle}</p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
@@ -119,6 +120,10 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               {product.compareAt && <span className="text-base text-ink/40 line-through tabular-nums">{money(product.compareAt)}</span>}
               <span className="ml-auto text-[11px] uppercase tracking-[0.14em] text-ink/50">VAT included</span>
             </div>
+            <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.14em]">
+              <span className={product.availability === "in-stock" ? "text-sky-deep" : "text-oxblood"}>{product.availability === "in-stock" ? "In the atelier now" : product.availability === "limited" ? "Limited — " + (product.drop ?? "small run") : "Woven to order"}</span>
+              <span className="normal-case tracking-normal text-ink/50">{product.availability === "made-to-order" ? "Made to order in our workshop; please allow extra time before dispatch." : product.availability === "limited" ? "Numbered pieces; when they are gone, the run is closed." : "Ready for dispatch within one business day."}</span>
+            </p>
             <p className="mt-6 text-[15px] leading-relaxed text-ink/75">{product.description}</p>
           </div>
 
@@ -181,11 +186,14 @@ export function ProductDetail({ product, initialColor }: { product: Product; ini
               { id: "details", title: "Details & dimensions", body: (
                 <dl className="grid grid-cols-[140px_1fr] gap-y-2.5 text-sm">
                   <dt className="text-ink/50">Dimensions</dt><dd>{product.dimensions}</dd>
-                  <dt className="text-ink/50">Leather</dt><dd>{product.material}</dd>
+                  <dt className="text-ink/50">Material</dt><dd>{product.material}</dd>
+                  <dt className="text-ink/50">Handle</dt><dd>{product.handleType}</dd>
+                  <dt className="text-ink/50">Collection</dt><dd>{product.collection} · {product.category}</dd>
                   <dt className="text-ink/50">Lining</dt><dd>{product.lining}</dd>
                   <dt className="text-ink/50">Weight</dt><dd>{product.weight}</dd>
                 </dl>
               ) },
+              { id: "craft", title: "Craft notes", body: (<ul className="space-y-2 text-sm text-ink/70">{product.craftNotes.map((n) => (<li key={n} className="flex items-start gap-2.5"><Check size={14} className="mt-0.5 shrink-0 text-sky-deep" />{n}</li>))}</ul>) },
               { id: "story", title: "The story", body: <p className="text-sm leading-relaxed text-ink/70">{product.story}</p> },
               { id: "care", title: "Care & shipping", body: (
                 <div className="space-y-2 text-sm leading-relaxed text-ink/70">

@@ -14,11 +14,11 @@ const AtelierScene = dynamic(
 const STATIONS = [
   {
     title: "Hide selection",
-    body: "Each hide is inspected by hand for grain consistency and natural character. Only the top 20% makes it into a MARE bag.",
+    body: "Each hide, yarn and woven strip is inspected by hand for consistency and natural character. Only the top 20% makes it into a Carry Atelier bag.",
   },
   {
     title: "Pattern & cutting",
-    body: "Panels are cut so the grain runs continuously across the front. No corrected leather, no embossed grain, no logos.",
+    body: "Pieces are loomed, crocheted, knitted or cut so the structure runs continuously across the front. No corrected leather, no imitations, no logos.",
   },
   {
     title: "Saddle stitching",
@@ -31,7 +31,7 @@ const STATIONS = [
 ] as const;
 
 const OVERVIEW_BODY =
-  "Four benches, four quiet disciplines. Move to a station to see how a hide becomes a MARE bag — this is a digital interpretation of our workshop processes.";
+  "Four benches, four quiet disciplines. Move to a station to see how a material becomes a Carry Atelier bag — this is a digital interpretation of our workshop processes.";
 
 function supportsWebGL(): boolean {
   try {

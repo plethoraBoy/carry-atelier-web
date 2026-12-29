@@ -28,11 +28,11 @@ export function StoryLoading() {
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center"
           role="status"
-          aria-label={`Loading the Solen tote, ${Math.round(progress)} percent`}
+          aria-label={`Loading the Étoile star woven bag, ${Math.round(progress)} percent`}
         >
           <span className="absolute inset-0 bg-[#211914]/45 backdrop-blur-[2px]" aria-hidden="true" />
           <span className="relative flex flex-col items-center text-center">
-            <span className="font-display text-2xl tracking-[0.3em] text-ivory">MARE</span>
+            <span className="font-display text-2xl tracking-[0.3em] text-ivory">Carry Atelier</span>
             <span className="mt-4 block h-px w-44 overflow-hidden bg-ivory/25" aria-hidden="true">
               <span
                 className="block h-full bg-sky transition-[width] duration-300 ease-out"

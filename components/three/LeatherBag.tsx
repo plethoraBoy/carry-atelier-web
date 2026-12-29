@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { StarBag } from "@/components/three/StarBag";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { useTexture } from "@react-three/drei";
@@ -21,7 +22,7 @@ import {
   type BagVariant,
 } from "@/components/three/bagGeometry";
 
-export type BagMaterialKind = "leather" | "weave";
+export type BagMaterialKind = "leather" | "weave" | "crochet" | "knit" | "canvas";
 
 type LeatherBagProps = {
   color: string;
@@ -30,19 +31,27 @@ type LeatherBagProps = {
   materialKind?: BagMaterialKind;
 };
 
-export function LeatherBag({
+export function LeatherBag(props: LeatherBagProps) {
+  // Étoile is a fully sculptural model of its own — not a tote variant.
+  if (props.variant === "star") {
+    return <StarBag color={props.color} detail={props.detail ?? "hero"} />;
+  }
+  return <StructuredBag {...props} />;
+}
+
+function StructuredBag({
   color,
   detail = "hero",
   variant = "tote",
   materialKind = "leather",
 }: LeatherBagProps) {
   const profile = BAG_PROFILES[variant];
-  const woven = materialKind === "weave";
-  const [grain, normal, roughness] = useTexture(
-    woven
-      ? ["/textures/weave-grain.webp", "/textures/weave-normal.webp", "/textures/weave-roughness.webp"]
-      : ["/textures/leather-grain.webp", "/textures/leather-normal.webp", "/textures/leather-roughness.webp"]
-  );
+  const woven = materialKind !== "leather";
+  const [grain, normal, roughness] = useTexture([
+    `/textures/${materialKind}-grain.webp`,
+    `/textures/${materialKind}-normal.webp`,
+    `/textures/${materialKind}-roughness.webp`,
+  ]);
 
   useMemo(() => {
     for (const tex of [grain, normal, roughness]) {
@@ -105,8 +114,8 @@ export function LeatherBag({
       anchorRight: createAnchorGeometry(profile.handleSpread, handleZ, topY),
       seamLeft: createSeamGeometry(-1, profile),
       seamRight: createSeamGeometry(1, profile),
-      strapA: woven ? createCrossStrapGeometry(1, profile) : null,
-      strapB: woven ? createCrossStrapGeometry(-1, profile) : null,
+      strapA: (materialKind === "weave" || materialKind === "crochet") ? createCrossStrapGeometry(1, profile) : null,
+      strapB: (materialKind === "weave" || materialKind === "crochet") ? createCrossStrapGeometry(-1, profile) : null,
       clasp: new RoundedBoxGeometry(0.36, 0.15, 0.048, 4, 0.025),
       claspBar: new RoundedBoxGeometry(0.15, 0.036, 0.032, 2, 0.012),
       foot: new THREE.CylinderGeometry(0.055, 0.042, 0.07, detail === "card" ? 12 : 24),
@@ -115,7 +124,7 @@ export function LeatherBag({
       handleZ,
       topY,
     };
-  }, [detail, profile, woven]);
+  }, [detail, profile, materialKind]);
 
   useEffect(() => {
     return () => {
@@ -154,11 +163,12 @@ export function LeatherBag({
       roughnessMap: roughness,
       roughness: 1.0,
       metalness: 0.02,
-      clearcoat: woven ? 0.7 : 0.55,
+      clearcoat: materialKind === "leather" ? 0.55 : materialKind === "weave" ? 0.7 : 0.12,
       clearcoatRoughness: woven ? 0.25 : 0.3,
-      sheen: woven ? 0.45 : 0.25,
+      sheen: materialKind === "knit" || materialKind === "crochet" ? 0.85 : woven ? 0.45 : 0.25,
       sheenRoughness: 0.6,
       sheenColor: new THREE.Color("#e4c9a7"),
+      flatShading: !!profile.facet,
       envMapIntensity: woven ? 1.45 : 1.35,
     });
     const handle = new THREE.MeshPhysicalMaterial({
@@ -214,7 +224,7 @@ export function LeatherBag({
       metalness: 0,
     });
     return { body, handle, crossStrap, edgePaint, suede, brass, thread };
-  }, [color, woven, grain, normal, roughness, handleMaps]);
+  }, [color, woven, materialKind, grain, normal, roughness, handleMaps, profile.facet]);
 
   useEffect(() => {
     return () => {
@@ -261,7 +271,7 @@ export function LeatherBag({
 
   const claspT = 0.78;
   const claspFront = bagCrossSection(claspT, Math.PI / 2, 1, profile);
-  const showClasp = !woven && (variant === "tote" || variant === "shoulder");
+  const showClasp = materialKind === "leather" && (variant === "tote" || variant === "shoulder" || variant === "sculptural");
   const fit = profile.fitScale;
   const offsetY = -TOTE_PROFILE.height / 2 + (profile.height * fit) / 2;
 
@@ -280,7 +290,7 @@ export function LeatherBag({
           <mesh geometry={geometries.seamRight} material={materials.edgePaint} />
         </>
       )}
-      {woven && geometries.strapA && geometries.strapB && (
+      {geometries.strapA && geometries.strapB && (
         <>
           <mesh geometry={geometries.strapA} material={materials.crossStrap} castShadow receiveShadow />
           <mesh geometry={geometries.strapB} material={materials.crossStrap} castShadow receiveShadow />

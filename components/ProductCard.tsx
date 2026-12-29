@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useStore } from "@/components/StoreProvider";
 import { BagViewer } from "@/components/three/BagViewer";
 import { money } from "@/lib/format";
-import { variantForCategory } from "@/lib/products";
+
 import type { Product } from "@/lib/products";
 
 export function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
@@ -30,8 +30,8 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
             <BagViewer
               color={color.hex}
               mode="card"
-              variant={variantForCategory(product.category)}
-              materialKind="leather"
+              variant={product.variant}
+              materialKind={product.materialKind}
               ariaLabel={product.name + " in " + color.name + ", three-dimensional view"}
               className="h-full w-full"
             />
@@ -39,7 +39,7 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
         </Link>
 
         <span className="pointer-events-none absolute bottom-4 left-4 text-[9px] uppercase tracking-[0.18em] text-ink/50">
-          {product.category} · MARE
+          {product.collection} · Carry Atelier
         </span>
 
         {product.badge && (
